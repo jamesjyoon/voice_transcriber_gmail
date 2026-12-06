@@ -35,10 +35,14 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font:17px/1.6 -apple-system,"Apple SD Gothic Neo","Hiragino Sans","PingFang SC","Noto Sans KR","Noto Sans JP","Noto Sans SC",system-ui,sans-serif;
   display:flex;flex-direction:column;overflow:hidden;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-header{display:flex;align-items:center;gap:8px;padding:12px 18px 6px}
-header h1{margin:0;font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:12px 14px 6px 18px}
+header h1{flex:none;margin-inline-end:auto!important}
+.hchips{display:flex;gap:6px;margin-inline-start:auto}
+.chip .ic{display:none;font-weight:700}
+@media(max-width:440px){.chip.tr .lbl{display:none}.chip.tr .ic{display:inline}.chip.tr{min-width:40px}}
+header h1{margin:0;font-size:clamp(20px,6vw,24px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
 header h1 small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
-header .sp{flex:1}
+
 .chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
   border-radius:999px;padding:6px 12px;min-height:36px;white-space:nowrap}
 .chip:disabled{opacity:.4}
@@ -94,6 +98,41 @@ body.show-roman #roman{display:block}
 .trfoot input{width:18px;height:18px;accent-color:var(--blue)}
 .trfoot .sp{flex:1}
 .chip.tr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.icon{padding:0;width:38px;display:grid;place-items:center}
+.chip.icon svg,.chip.pro svg{width:18px;height:18px}
+.chip.pro{display:flex;align-items:center;gap:4px;padding:6px 10px;border-color:#b8860b;color:#8a6100;font-weight:700}
+@media(prefers-color-scheme:dark){.chip.pro{color:#e8b64c;border-color:#e8b64c}}
+:root[data-theme=dark] .chip.pro{color:#e8b64c;border-color:#e8b64c}
+#nudge{display:flex;align-items:center;gap:8px;margin:8px 14px 0;padding:8px 8px 8px 14px;border-radius:14px;
+  background:var(--paper);border:1px solid var(--line);font-size:14px}
+#nudge[hidden]{display:none}
+#nudge span{flex:1}
+#nudge button{font:inherit;font-size:14px;border:0;border-radius:10px;min-height:36px;padding:0 10px;background:var(--bg);color:var(--ink)}
+#nudge .x{background:transparent;color:var(--muted);min-width:36px}
+#proDlg{width:min(400px,94vw);max-height:90vh;overflow-y:auto;padding:22px 20px}
+#proDlg h2{margin:0 0 4px;font-size:24px;line-height:1.15}
+#proDlg .lede{color:var(--muted);margin:0 0 14px;font-size:15px}
+#proDlg ul{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:8px}
+#proDlg li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}
+#proDlg li svg{flex:none;width:20px;height:20px;color:#b8860b;margin-top:1px}
+#proDlg fieldset{border:0;margin:0 0 14px;padding:0}
+#proDlg legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;
+  font-size:14px;min-height:38px;cursor:pointer}
+.opts input{accent-color:var(--blue);width:16px;height:16px;margin:0}
+.opts label:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+#proDlg .full{width:100%;justify-content:center}
+#proMsg{min-height:20px;font-size:14px;margin:8px 0 0}
+#proMsg.err{color:var(--red)}
+.done{text-align:center;padding:10px 0 6px}
+.done b{display:block;font-size:20px;margin-bottom:4px}
+.tip{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.tip p{margin:0;flex:1;font-size:14px;color:var(--muted)}
+.tip a{display:inline-flex;align-items:center;gap:6px;background:#ffdd00;color:#1a1a1a;text-decoration:none;font-weight:700;
+  border-radius:12px;padding:10px 14px;min-height:44px;white-space:nowrap}
+.fine{font-size:12px;color:var(--muted);margin:10px 0 0}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 #status{text-align:center;font-size:14px;color:var(--muted);min-height:22px;margin:8px 16px 0}
 #status.err{color:var(--red)}
 .dock{padding:8px 16px calc(14px + env(safe-area-inset-bottom));display:grid;
@@ -130,10 +169,12 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 <body>
 <header>
   <h1>Transcribe<small id="sub">Speak · it types</small></h1>
-  <span class="sp"></span>
+  <div class="hchips">
   <button class="chip" id="romanBtn" aria-pressed="false" aria-label="Korean romanization" hidden>Aa</button>
-  <button class="chip tr" id="trBtn" aria-pressed="false">Translate</button>
-  <button class="chip" id="clear" aria-label="Clear">Clear</button>
+  <button class="chip tr" id="trBtn" aria-pressed="false" aria-label="Translate"><span class="lbl">Translate</span><span class="ic" aria-hidden="true">文A</span></button>
+  <button class="chip pro" id="proBtn" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>Pro</button>
+  <button class="chip icon" id="clear" aria-label="Clear transcript"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+  </div>
 </header>
 
 <div class="langs" id="langs" role="radiogroup" aria-label="Language"></div>
@@ -163,6 +204,11 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
   </section>
 </div>
 
+<div id="nudge" hidden role="status">
+  <span>Enjoying Transcribe?</span>
+  <button id="nPro">★ Get Pro</button>
+  <button class="x" id="nX" aria-label="Dismiss">✕</button>
+</div>
 <div id="status"></div>
 
 <div class="dock">
@@ -194,11 +240,56 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
   <div class="top"><input id="langSearch" type="search" placeholder="Search languages" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="lClose" style="background:transparent">Done</button></div>
   <div id="langList" role="listbox" aria-label="All languages"></div>
 </dialog>
+<dialog id="proDlg" aria-labelledby="proTitle">
+  <div id="proBody">
+    <h2 id="proTitle">Transcribe Pro is coming</h2>
+    <p class="lede">Join the waitlist to get early access and a launch discount.</p>
+    <ul>
+      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>Unlimited AI translation</b> — natural, high-quality, no daily limit</span></li>
+      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>AI summaries</b> — turn a conversation into notes or a polite email</span></li>
+      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>Transcribe audio files</b> — voice memos, lectures, recorded calls</span></li>
+      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>Saved history</b> — search past transcripts, export to PDF or Word</span></li>
+    </ul>
+    <form id="proForm" novalidate>
+      <fieldset><legend>What would you use most?</legend>
+        <div class="opts">
+          <label><input type="checkbox" name="features" value="AI translation"> AI translation</label>
+          <label><input type="checkbox" name="features" value="Summaries"> Summaries</label>
+          <label><input type="checkbox" name="features" value="Audio files"> Audio files</label>
+          <label><input type="checkbox" name="features" value="History & export"> History &amp; export</label>
+        </div>
+      </fieldset>
+      <fieldset><legend>What monthly price feels fair?</legend>
+        <div class="opts">
+          <label><input type="radio" name="price" value="$0 - free only"> Free only</label>
+          <label><input type="radio" name="price" value="$2.99"> $2.99</label>
+          <label><input type="radio" name="price" value="$4.99"> $4.99</label>
+          <label><input type="radio" name="price" value="$9.99"> $9.99</label>
+        </div>
+      </fieldset>
+      <input id="proEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@gmail.com" aria-label="Email" required>
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="row"><button type="button" id="proNo">Not now</button><button type="submit" class="go" id="proGo">Join the waitlist</button></div>
+      <p id="proMsg" aria-live="polite"></p>
+      <p class="fine">We’ll only use your email to tell you about Pro. Sign-ups are collected with Formspree.</p>
+    </form>
+  </div>
+  <div class="tip" id="tipRow" hidden>
+    <p>Like the free app? Help keep it running.</p>
+    <a id="tipLink" href="#" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+  </div>
+</dialog>
 <dialog id="confirm"><p>Clear the whole transcript?</p>
   <div class="row"><button id="cNo">Cancel</button><button class="danger" id="cYes">Clear</button></div></dialog>
 
 <script>
 {
+// ===== Settings: paste your links here =====
+const CONFIG = {
+  WAITLIST_URL: '',   // Formspree form endpoint, e.g. 'https://formspree.io/f/abcdwxyz'
+  TIP_URL: ''         // tip page, e.g. 'https://buymeacoffee.com/yourname' or 'https://ko-fi.com/yourname'
+};
+// ===========================================
 const $ = id => document.getElementById(id);
 const ta = $('text'), live = $('live'), statusEl = $('status'), micBtn = $('mic'), romanEl = $('roman');
 
@@ -444,9 +535,11 @@ $('copy').onclick = async () => {
   catch { ta.focus(); ta.select(); toast('Press and hold to copy'); }
 };
 $('send').onclick = () => {
+  countSend();
   location.href = 'sms:' + (isIOS ? '&' : '?') + 'body=' + encodeURIComponent(body());
 };
 $('share').onclick = async () => {
+  countSend();
   if (navigator.share){ try { await navigator.share({ title: subject(), text: body() }); } catch {} }
   else $('copy').onclick();
 };
@@ -472,8 +565,66 @@ $('mNo').onclick = () => $('mailDlg').close();
 $('mailForm').onsubmit = ev => {
   ev.preventDefault();
   const to = $('mailTo').value.trim();
-  store.set(MAIL_KEY, to); $('mailDlg').close(); openGmail(to);
+  store.set(MAIL_KEY, to); $('mailDlg').close(); countSend(); openGmail(to);
 };
+
+// ----- Pro waitlist, tip jar and nudge -----
+const PRO_JOINED = 'transcribe-pro-joined', SENDS = 'transcribe-sends', NUDGE_OFF = 'transcribe-nudge-off';
+const previewPro = location.hash === '#pro';
+const proOn = !!CONFIG.WAITLIST_URL || !!CONFIG.TIP_URL || previewPro;
+$('proBtn').hidden = !proOn;
+if (/^https:\/\//.test(CONFIG.TIP_URL)){ $('tipLink').href = CONFIG.TIP_URL; $('tipRow').hidden = false; }
+if (!CONFIG.WAITLIST_URL && !previewPro) $('proForm').hidden = true;
+function proDone(){
+  $('proBody').innerHTML = '<div class="done"><b>You’re on the list ★</b>Thanks! We’ll email you when Pro launches.</div>'
+    + '<div class="row" style="margin-top:14px"><button type="button" class="go" id="proClose">Close</button></div>';
+  $('proClose').onclick = () => $('proDlg').close();
+}
+function openPro(){
+  $('nudge').hidden = true;
+  if (store.get(PRO_JOINED)) proDone();
+  if (!CONFIG.WAITLIST_URL && CONFIG.TIP_URL && !previewPro){
+    $('proTitle').textContent = 'Support Transcribe';
+  }
+  $('proDlg').showModal();
+}
+$('proBtn').onclick = openPro;
+$('proEmail').addEventListener('input', () => { $('proMsg').textContent = ''; $('proMsg').className = ''; });
+$('proNo') && ($('proNo').onclick = () => $('proDlg').close());
+$('proDlg').addEventListener('click', e => { if (e.target === $('proDlg')) $('proDlg').close(); });
+$('proForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const f = $('proForm'), msg = $('proMsg'), email = $('proEmail').value.trim();
+  msg.className = '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg.className = 'err'; msg.textContent = 'Please enter a valid email address.'; $('proEmail').focus(); return; }
+  if (!CONFIG.WAITLIST_URL){ msg.className = 'err'; msg.textContent = 'Preview only — the waitlist isn’t connected yet.'; return; }
+  const data = {
+    email,
+    features: [...f.querySelectorAll('[name=features]:checked')].map(i => i.value).join(', ') || '(none)',
+    price: (f.querySelector('[name=price]:checked') || {}).value || '(no answer)',
+    language: lang.en,
+    translate_used: $('tr').hidden ? 'no' : 'yes',
+    _gotcha: f.querySelector('[name=_gotcha]').value,
+    _subject: 'Transcribe Pro waitlist'
+  };
+  $('proGo').disabled = true; msg.textContent = 'Sending…';
+  try {
+    const r = await fetch(CONFIG.WAITLIST_URL, { method:'POST', headers:{ 'Accept':'application/json', 'Content-Type':'application/json' }, body: JSON.stringify(data) });
+    if (!r.ok) throw new Error(String(r.status));
+    store.set(PRO_JOINED, '1'); proDone();
+  } catch {
+    msg.className = 'err'; msg.textContent = 'Couldn’t sign you up — check your connection and try again.';
+    $('proGo').disabled = false;
+  }
+};
+// After the 5th message sent, show a small, dismissible "Enjoying Transcribe?" bar — once.
+function countSend(){
+  const n = (+store.get(SENDS, '0') || 0) + 1; store.set(SENDS, String(n));
+  if (proOn && n >= 5 && !store.get(NUDGE_OFF) && !store.get(PRO_JOINED)) setTimeout(() => { $('nudge').hidden = false; }, 2500);
+}
+$('nPro').onclick = () => { store.set(NUDGE_OFF, '1'); openPro(); };
+$('nX').onclick = () => { store.set(NUDGE_OFF, '1'); $('nudge').hidden = true; };
+if (previewPro) setTimeout(openPro, 300);
 
 $('clear').onclick = () => { const d = $('confirm'); if (d.showModal) d.showModal(); else { ta.value=''; refresh(); } };
 $('cNo').onclick = () => $('confirm').close();
@@ -582,7 +733,7 @@ async function translateNow(){
     if (job !== trBusy) return;
     trOut.classList.remove('stale');
     trShow(`<span class="err">${e.message === 'quota'
-      ? 'The free daily translation limit is used up. Tap the ↗ button to use Google Translate instead.'
+      ? 'The free daily translation limit is used up. Tap ↗ to use Google Translate' + (proOn ? ', or tap ★ Pro for unlimited translation.' : '.')
       : 'Couldn’t translate right now — check your connection, or tap ↗ to use Google Translate.'}</span>`);
     trText = ''; trFor = '';
   } finally {

@@ -24,3 +24,19 @@ Tap a tab to switch, or **All** to search the full list — languages you pick a
 - Korean romanization toggle (letter-by-letter Revised Romanization)
 
 If the mic button is greyed out in the Home Screen app, open the link in Safari, or use the keyboard's 🎤 dictation key.
+
+## Pro waitlist & tip jar (setup)
+The ★ **Pro** button opens a waitlist sign-up (email + which features + what price feels fair) and a "Buy me a coffee" tip button. It stays hidden until you add your links.
+
+1. **Waitlist:** create a free form at [formspree.io](https://formspree.io) and copy its endpoint (looks like `https://formspree.io/f/abcdwxyz`). Sign-ups arrive in your Formspree dashboard and by email.
+2. **Tip jar:** create a page at [buymeacoffee.com](https://buymeacoffee.com) or [ko-fi.com](https://ko-fi.com) and copy its link.
+3. In `index.html`, paste them into the settings block near the top of the script:
+   ```js
+   const CONFIG = {
+     WAITLIST_URL: 'https://formspree.io/f/abcdwxyz',
+     TIP_URL: 'https://buymeacoffee.com/yourname'
+   };
+   ```
+You can preview the Pro screen before setup by opening the app link with `#pro` at the end.
+
+After someone sends 5 transcripts, a small dismissible "Enjoying Transcribe?" bar appears once. When the free daily translation limit runs out, the message also points to Pro.
