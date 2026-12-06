@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Transcribe">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Transcribe</title>
+<style>
+/*
+VOICE   calm, practical: a pocket notepad that listens in six languages
+IDEA    a reporter's notepad with a row of language tabs and one big record button
+PICTURE the live transcript fills the screen; the red mic anchors the bottom
+COLOUR  white paper / near-black night, record red #c8102e, send blue #0047a0
+LAYOUT  header, language tabs (scrolling row), transcript (flex fill), mic + actions above safe area
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121418);--paper:light-dark(#f7f6f3,#1b1e24);--ink:light-dark(#17181c,#eceef2);
+  --muted:light-dark(#6b6e76,#9599a3);--line:light-dark(#e6e3dc,#2c3038);
+  --red:#c8102e;--blue:light-dark(#0047a0,#5b8fe0);--blue-ink:#fff}
+@supports not (color:light-dark(#000,#fff)){
+  :root{--bg:#fff;--paper:#f7f6f3;--ink:#17181c;--muted:#6b6e76;--line:#e6e3dc;--blue:#0047a0}
+  @media(prefers-color-scheme:dark){:root{--bg:#121418;--paper:#1b1e24;--ink:#eceef2;--muted:#9599a3;--line:#2c3038;--blue:#5b8fe0}}
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.6 -apple-system,"Apple SD Gothic Neo","Hiragino Sans","PingFang SC","Noto Sans KR","Noto Sans JP","Noto Sans SC",system-ui,sans-serif;
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:12px 18px 6px}
+header h1{margin:0;font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+header h1 small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+header .sp{flex:1}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:999px;padding:6px 12px;min-height:36px;white-space:nowrap}
+.chip:disabled{opacity:.4}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.langs{display:flex;gap:8px;overflow-x:auto;padding:6px 14px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
+.langs::-webkit-scrollbar{display:none}
+.lang{flex:none;scroll-snap-align:start;font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);
+  color:var(--ink);border-radius:12px;padding:6px 12px;min-height:44px;display:flex;align-items:center;gap:6px}
+.lang b{font-weight:600}.lang span{font-size:12px;color:var(--muted)}
+.lang[aria-checked=true]{background:var(--red);border-color:var(--red);color:#fff}
+.lang[aria-checked=true] span{color:rgba(255,255,255,.8)}
+.lang.all{gap:6px;color:var(--blue);border-color:var(--blue)}
+.lang.all svg{width:20px;height:20px}
+#langDlg{padding:0;width:min(420px,94vw);height:min(640px,84vh);display:none;flex-direction:column}
+#langDlg[open]{display:flex}
+#langDlg .top{display:flex;gap:10px;align-items:center;padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+#langDlg .top input{margin:0;flex:1}
+#langList{flex:1;overflow-y:auto;padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+.opt{width:100%;display:flex;align-items:center;gap:10px;text-align:start;font:inherit;border:0;background:transparent;
+  color:var(--ink);padding:10px 12px;min-height:52px;border-radius:12px}
+.opt:active,.opt:hover{background:var(--paper)}
+.opt b{font-weight:600}.opt span{color:var(--muted);font-size:14px;flex:1}
+.opt code{font:12px/1 ui-monospace,Menlo,monospace;color:var(--muted)}
+.opt[aria-selected=true]{background:var(--paper)}
+.opt[aria-selected=true] b::after{content:"  ✓";color:var(--red)}
+.none{color:var(--muted);text-align:center;padding:24px}
+.sheet{flex:1;display:flex;flex-direction:column;margin:2px 14px 0;background:var(--paper);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden}
+textarea{flex:1;width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--ink);
+  font:inherit;font-size:20px;line-height:1.65;padding:18px 18px 8px}
+textarea::placeholder{color:var(--muted);font-size:16px;line-height:1.6}
+#live{min-height:30px;padding:0 18px 12px;color:var(--muted);font-size:18px;font-style:italic}
+#roman{display:none;border-top:1px dashed var(--line);padding:10px 18px 14px;color:var(--muted);
+  font-size:15px;max-height:30%;overflow:auto;white-space:pre-wrap}
+body.show-roman #roman{display:block}
+#status{text-align:center;font-size:14px;color:var(--muted);min-height:22px;margin:8px 16px 0}
+#status.err{color:var(--red)}
+.dock{padding:8px 16px calc(14px + env(safe-area-inset-bottom));display:grid;
+  grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.side{display:flex;gap:10px}.side.r{justify-content:flex-end}
+.act{font:inherit;font-size:13px;border:0;background:transparent;color:var(--ink);display:flex;flex-direction:column;
+  align-items:center;gap:2px;min-width:54px;min-height:54px;padding:4px;border-radius:12px}
+.act svg{width:26px;height:26px}
+.act:disabled{opacity:.35}
+#mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--red);color:#fff;
+  display:grid;place-items:center;box-shadow:0 8px 22px -6px rgba(200,16,46,.55),inset 0 -4px 0 rgba(0,0,0,.15);
+  position:relative}
+#mic svg{width:36px;height:36px}
+#mic.on::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--red);
+  animation:ring 1.4s ease-out infinite}
+#mic.on .i-mic{display:none}#mic:not(.on) .i-stop{display:none}
+@keyframes ring{from{transform:scale(.9);opacity:.9}to{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){#mic.on::before{animation:none;opacity:.6}}
+#send{background:var(--blue);color:var(--blue-ink);border-radius:14px;padding:6px 10px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;
+  transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+dialog{border:0;border-radius:18px;padding:22px;width:min(340px,90vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog p{margin:0 0 18px}dialog .row{display:flex;gap:10px;justify-content:flex-end}
+dialog button{font:inherit;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--paper);color:var(--ink)}
+dialog button.danger{background:var(--red);color:#fff}dialog button.go{background:var(--blue);color:#fff}
+dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--paper);color:var(--ink);margin-bottom:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Transcribe<small id="sub">Speak · it types</small></h1>
+  <span class="sp"></span>
+  <button class="chip" id="romanBtn" aria-pressed="false" hidden>Aa Romaja</button>
+  <button class="chip" id="clear" aria-label="Clear">Clear</button>
+</header>
+
+<div class="langs" id="langs" role="radiogroup" aria-label="Language"></div>
+
+<div class="sheet">
+  <textarea id="text" autocapitalize="sentences" spellcheck="false"></textarea>
+  <div id="live" aria-live="polite"></div>
+  <div id="roman"></div>
+</div>
+
+<div id="status"></div>
+
+<div class="dock">
+  <div class="side">
+    <button class="act" id="copy" aria-label="Copy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy</button>
+    <button class="act" id="share" aria-label="Share">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share</button>
+  </div>
+  <button id="mic" aria-label="Start recording">
+    <svg class="i-mic" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>
+  </button>
+  <div class="side r">
+    <button class="act" id="gmail" aria-label="Send with Gmail">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor"/><path d="M3.5 6.5 12 13l8.5-6.5" stroke="#c8102e"/></svg>Gmail</button>
+    <button class="act" id="send" aria-label="Send as text message">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Text</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<dialog id="mailDlg"><form id="mailForm">
+  <p style="margin-bottom:10px"><b>Send with Gmail</b><br><small style="color:var(--muted)">Recipient is optional — you can add it in Gmail.</small></p>
+  <input id="mailTo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="name@gmail.com">
+  <div class="row"><button type="button" id="mNo">Cancel</button><button type="submit" class="go">Open Gmail</button></div>
+</form></dialog>
+<dialog id="langDlg">
+  <div class="top"><input id="langSearch" type="search" placeholder="Search languages" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="lClose" style="background:transparent">Done</button></div>
+  <div id="langList" role="listbox" aria-label="All languages"></div>
+</dialog>
+<dialog id="confirm"><p>Clear the whole transcript?</p>
+  <div class="row"><button id="cNo">Cancel</button><button class="danger" id="cYes">Clear</button></div></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const ta = $('text'), live = $('live'), statusEl = $('status'), micBtn = $('mic'), romanEl = $('roman');
+
+// ----- languages -----
+// spaced:false = words are not separated by spaces; rtl = right-to-left script
+const LANGS = [
+  { code:'en-US', name:'English (US)', en:'English (US)',  hint:'Tap the red button and start speaking.' },
+  { code:'es-ES', name:'Español',  en:'Spanish',  hint:'Toca el botón rojo y empieza a hablar.' },
+  { code:'zh-CN', name:'中文',      en:'Chinese (Mandarin, Simplified)', spaced:false, hint:'点击红色按钮，开始说话。' },
+  { code:'fr-FR', name:'Français', en:'French',   hint:'Appuyez sur le bouton rouge et parlez.' },
+  { code:'ko-KR', name:'한국어',     en:'Korean',   hint:'빨간 버튼을 누르고 말하세요.' },
+  { code:'ja-JP', name:'日本語',     en:'Japanese', spaced:false, hint:'赤いボタンを押して話してください。' },
+  { code:'en-GB', name:'English (UK)', en:'English (UK)', hint:'Tap the red button and start speaking.' },
+  { code:'en-AU', name:'English (Australia)', en:'English (Australia)', hint:'Tap the red button and start speaking.' },
+  { code:'en-IN', name:'English (India)', en:'English (India)', hint:'Tap the red button and start speaking.' },
+  { code:'es-MX', name:'Español (México)', en:'Spanish (Mexico)', hint:'Toca el botón rojo y empieza a hablar.' },
+  { code:'es-US', name:'Español (EE. UU.)', en:'Spanish (US)', hint:'Toca el botón rojo y empieza a hablar.' },
+  { code:'zh-TW', name:'中文（台灣）', en:'Chinese (Mandarin, Traditional)', spaced:false, hint:'點擊紅色按鈕，開始說話。' },
+  { code:'zh-HK', name:'粵語', en:'Cantonese', spaced:false, hint:'撳紅色掣，開始講嘢。' },
+  { code:'fr-CA', name:'Français (Canada)', en:'French (Canada)', hint:'Appuyez sur le bouton rouge et parlez.' },
+  { code:'de-DE', name:'Deutsch', en:'German', hint:'Tippe auf den roten Knopf und sprich.' },
+  { code:'it-IT', name:'Italiano', en:'Italian', hint:'Tocca il pulsante rosso e parla.' },
+  { code:'pt-BR', name:'Português (Brasil)', en:'Portuguese (Brazil)', hint:'Toque no botão vermelho e fale.' },
+  { code:'pt-PT', name:'Português (Portugal)', en:'Portuguese (Portugal)', hint:'Toque no botão vermelho e fale.' },
+  { code:'ru-RU', name:'Русский', en:'Russian', hint:'Нажмите красную кнопку и говорите.' },
+  { code:'uk-UA', name:'Українська', en:'Ukrainian', hint:'Натисніть червону кнопку й говоріть.' },
+  { code:'ar-SA', name:'العربية', en:'Arabic', rtl:true, hint:'اضغط على الزر الأحمر وابدأ الكلام.' },
+  { code:'he-IL', name:'עברית', en:'Hebrew', rtl:true, hint:'הקישו על הכפתור האדום ודברו.' },
+  { code:'hi-IN', name:'हिन्दी', en:'Hindi', hint:'लाल बटन दबाएँ और बोलें।' },
+  { code:'vi-VN', name:'Tiếng Việt', en:'Vietnamese', hint:'Nhấn nút đỏ và bắt đầu nói.' },
+  { code:'th-TH', name:'ไทย', en:'Thai', spaced:false, hint:'แตะปุ่มสีแดงแล้วเริ่มพูด' },
+  { code:'id-ID', name:'Bahasa Indonesia', en:'Indonesian', hint:'Ketuk tombol merah lalu mulai bicara.' },
+  { code:'ms-MY', name:'Bahasa Melayu', en:'Malay', hint:'Ketik butang merah dan mula bercakap.' },
+  { code:'tr-TR', name:'Türkçe', en:'Turkish', hint:'Kırmızı düğmeye dokunun ve konuşun.' },
+  { code:'nl-NL', name:'Nederlands', en:'Dutch', hint:'Tik op de rode knop en begin te praten.' },
+  { code:'pl-PL', name:'Polski', en:'Polish', hint:'Naciśnij czerwony przycisk i mów.' },
+  { code:'sv-SE', name:'Svenska', en:'Swedish', hint:'Tryck på den röda knappen och prata.' },
+  { code:'da-DK', name:'Dansk', en:'Danish', hint:'Tryk på den røde knap og tal.' },
+  { code:'nb-NO', name:'Norsk', en:'Norwegian', hint:'Trykk på den røde knappen og snakk.' },
+  { code:'fi-FI', name:'Suomi', en:'Finnish', hint:'Napauta punaista painiketta ja puhu.' },
+  { code:'el-GR', name:'Ελληνικά', en:'Greek', hint:'Πατήστε το κόκκινο κουμπί και μιλήστε.' },
+  { code:'cs-CZ', name:'Čeština', en:'Czech', hint:'Klepněte na červené tlačítko a mluvte.' },
+  { code:'sk-SK', name:'Slovenčina', en:'Slovak', hint:'Ťuknite na červené tlačidlo a hovorte.' },
+  { code:'hu-HU', name:'Magyar', en:'Hungarian', hint:'Koppints a piros gombra, és beszélj.' },
+  { code:'ro-RO', name:'Română', en:'Romanian', hint:'Atingeți butonul roșu și vorbiți.' },
+  { code:'hr-HR', name:'Hrvatski', en:'Croatian', hint:'Dodirnite crveni gumb i govorite.' },
+  { code:'ca-ES', name:'Català', en:'Catalan', hint:'Toca el botó vermell i parla.' }
+];
+const byCode = c => LANGS.find(l => l.code === c);
+const store = {
+  get(k, d=''){ try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch {} }
+};
+const TEXT_KEY='transcribe-text', LANG_KEY='transcribe-lang', MAIL_KEY='transcribe-mailto', ROW_KEY='transcribe-row';
+// carry over text from the earlier Korean-only version
+if (!store.get(TEXT_KEY) && store.get('ko-transcriber-text')) store.set(TEXT_KEY, store.get('ko-transcriber-text'));
+if (!store.get(MAIL_KEY) && store.get('ko-transcriber-mailto')) store.set(MAIL_KEY, store.get('ko-transcriber-mailto'));
+
+let lang = byCode(store.get(LANG_KEY)) || LANGS[0];
+
+// The tab row: your languages (the six defaults plus any you pick from "All"), newest first, up to 10.
+const DEFAULT_ROW = ['en-US','es-ES','zh-CN','fr-FR','ko-KR','ja-JP'];
+let row;
+try { row = JSON.parse(store.get(ROW_KEY)) } catch {}
+row = (Array.isArray(row) ? row : DEFAULT_ROW).filter(byCode);
+if (!row.length) row = DEFAULT_ROW.slice();
+const short = l => l.name.replace(/\s*[(（].*$/, '');
+function renderRow(){
+  const tag = l => { const s = l.code.split('-')[1]; return l.name !== short(l) ? s : (l.name !== l.en.replace(/ \(.*/, '') ? l.en.replace(/ \(.*/, '') : ''); };
+  $('langs').innerHTML =
+    `<button class="lang all" id="allBtn" aria-label="All languages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>All</b></button>` +
+    row.map(c => { const l = byCode(c), t = tag(l);
+      return `<button class="lang" role="radio" data-code="${l.code}" aria-checked="${l === lang}"><b>${short(l)}</b>${t ? `<span>${t}</span>` : ''}</button>`;
+    }).join('');
+}
+$('langs').addEventListener('click', e => {
+  if (e.target.closest('#allBtn')) return openPicker();
+  const b = e.target.closest('.lang'); if (!b) return;
+  setLang(byCode(b.dataset.code), true);
+});
+function setLang(l, user){
+  const changed = l !== lang; lang = l; store.set(LANG_KEY, l.code);
+  if (!row.includes(l.code)){ row.unshift(l.code); row = row.slice(0, 10); store.set(ROW_KEY, JSON.stringify(row)); renderRow(); }
+  for (const b of document.querySelectorAll('.lang[data-code]')) b.setAttribute('aria-checked', b.dataset.code === l.code);
+  document.documentElement.lang = l.code.slice(0,2);
+  ta.lang = l.code; ta.dir = live.dir = l.rtl ? 'rtl' : 'auto';
+  ta.placeholder = l.hint + '\n\n' + (l.code.startsWith('en') ? '' : 'Tap the red button and start speaking.\n') + 'You can also type, or use the 🎤 key on your keyboard.';
+  $('sub').textContent = l.en + ' · ' + l.code;
+  const ko = l.code === 'ko-KR';
+  $('romanBtn').hidden = !ko;
+  if (!ko && document.body.classList.contains('show-roman')) $('romanBtn').click();
+  document.querySelector('.lang[aria-checked=true]')?.scrollIntoView({ inline:'nearest', block:'nearest' });
+  if (user && changed){
+    toast(l.name);
+    if (want){ restarting = true; rec && rec.stop(); }   // restart listening in the new language
+  }
+}
+
+// ----- "All languages" picker -----
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function renderList(){
+  const q = fold($('langSearch').value.trim());
+  const list = LANGS.filter(l => !q || fold(l.name + ' ' + l.en + ' ' + l.code).includes(q))
+    .sort((a, b) => a.en.localeCompare(b.en));
+  $('langList').innerHTML = list.length
+    ? list.map(l => `<button class="opt" role="option" data-code="${l.code}" aria-selected="${l === lang}"><b>${l.name}</b><span>${l.name === l.en ? '' : l.en}</span><code>${l.code}</code></button>`).join('')
+    : '<div class="none">No match</div>';
+}
+function openPicker(){
+  $('langSearch').value = ''; renderList();
+  $('langDlg').showModal();
+  $('langList').querySelector('[aria-selected=true]')?.scrollIntoView({ block:'center' });
+}
+$('langSearch').addEventListener('input', renderList);
+$('langList').addEventListener('click', e => {
+  const o = e.target.closest('.opt'); if (!o) return;
+  $('langDlg').close(); setLang(byCode(o.dataset.code), true);
+});
+$('lClose').onclick = () => $('langDlg').close();
+
+// ----- Korean romanization (Revised Romanization, letter by letter) -----
+const CHO=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+const JUNG=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+const JONG=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+function romanize(s){
+  let o='', prev=false;
+  for (const ch of s){
+    const c = ch.codePointAt(0) - 0xAC00;
+    if (c >= 0 && c < 11172){
+      const i = Math.floor(c/588), v = Math.floor((c%588)/28), f = c%28;
+      o += (i===5 && !prev ? 'r' : CHO[i]) + JUNG[v] + JONG[f]; prev = true;
+    } else { o += ch; prev = false; }
+  }
+  return o;
+}
+$('romanBtn').onclick = e => {
+  const on = document.body.classList.toggle('show-roman');
+  e.currentTarget.setAttribute('aria-pressed', on); refresh();
+};
+
+// ----- text -----
+ta.value = store.get(TEXT_KEY);
+function refresh(){
+  store.set(TEXT_KEY, ta.value);
+  if (document.body.classList.contains('show-roman')) romanEl.textContent = romanize(ta.value) || '—';
+  const empty = !ta.value.trim();
+  for (const id of ['copy','share','send','clear','gmail']) $(id).disabled = empty;
+}
+ta.addEventListener('input', refresh);
+function append(text){
+  text = text.trim(); if (!text) return;
+  const v = ta.value;
+  const needSpace = v && !/\s$/.test(v) && (lang.spaced || /[A-Za-z0-9.,!?]$/.test(v));
+  ta.value = v + (needSpace ? ' ' : '') + text;
+  ta.scrollTop = ta.scrollHeight;
+  refresh();
+}
+
+// ----- feedback -----
+let tt;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1600); }
+function setStatus(msg, err){ statusEl.textContent = msg; statusEl.className = err ? 'err' : ''; }
+
+// ----- speech recognition -----
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, want = false, restarting = false;
+const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+
+if (!SR){
+  micBtn.disabled = true; micBtn.style.opacity = .4;
+  setStatus(standalone
+    ? 'Speech recognition may not work from the Home Screen app. Open it in Safari, or use the keyboard 🎤 key.'
+    : 'This browser has no speech recognition. Use the keyboard 🎤 key, or open in Safari/Chrome.', true);
+} else if (!isSecureContext){
+  setStatus('The microphone only works on an https:// address.', true);
+}
+
+function build(){
+  const r = new SR();
+  r.lang = lang.code; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+  r.onstart = () => setStatus('Listening · ' + lang.name);
+  r.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++){
+      const res = e.results[i];
+      if (res.isFinal) append(res[0].transcript); else interim += res[0].transcript;
+    }
+    live.textContent = interim;
+  };
+  r.onerror = e => {
+    const m = {
+      'not-allowed':'Microphone is off. Allow it in Settings › Apps › Safari › Microphone.',
+      'service-not-allowed':'Speech recognition is off. Turn on Siri or Dictation in Settings.',
+      'audio-capture':'No microphone found.',
+      'network':'Network error — check your internet connection.',
+      'no-speech':'Didn’t hear anything…',
+      'language-not-supported':'This language isn’t supported on this device.'
+    };
+    if (['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)) want = false;
+    if (e.error !== 'aborted') setStatus(m[e.error] || ('Error: ' + e.error), e.error !== 'no-speech');
+  };
+  r.onend = () => {
+    if (live.textContent) { append(live.textContent); live.textContent = ''; }
+    if (want){
+      if (restarting){ restarting = false; rec = build(); }
+      try { rec.start(); return; } catch {}
+    }
+    want = false; ui();
+    if (!statusEl.classList.contains('err')) setStatus('');
+  };
+  return r;
+}
+function ui(){
+  micBtn.classList.toggle('on', want);
+  micBtn.setAttribute('aria-label', want ? 'Stop' : 'Start recording');
+}
+micBtn.onclick = () => {
+  if (want){ want = false; rec && rec.stop(); ui(); return; }
+  ta.blur();
+  want = true; restarting = false; rec = build();
+  try { rec.start(); } catch (err) { want = false; setStatus(String(err.message || err), true); }
+  ui();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden && want){ want = false; rec && rec.stop(); ui(); } });
+
+// ----- sending -----
+const body = () => ta.value.trim();
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(navigator.userAgent);
+function subject(){ const d = new Date(); return `Transcript (${lang.en}) ${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(body()); toast('Copied'); }
+  catch { ta.focus(); ta.select(); toast('Press and hold to copy'); }
+};
+$('send').onclick = () => {
+  location.href = 'sms:' + (isIOS ? '&' : '?') + 'body=' + encodeURIComponent(body());
+};
+$('share').onclick = async () => {
+  if (navigator.share){ try { await navigator.share({ title: subject(), text: body() }); } catch {} }
+  else $('copy').onclick();
+};
+
+// Gmail: open the Gmail app (googlegmail://), fall back to Gmail on the web. Never uses the default Mail app.
+function openGmail(to){
+  const e = encodeURIComponent, su = subject(), b = body();
+  const web = `https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(su)}&body=${e(b)}`;
+  if (isIOS || isAndroid){
+    const app = isIOS
+      ? `googlegmail://co?to=${e(to)}&subject=${e(su)}&body=${e(b)}`
+      : `intent://co?to=${e(to)}&subject=${e(su)}&body=${e(b)}#Intent;scheme=googlegmail;package=com.google.android.gm;end`;
+    const t = setTimeout(() => { if (!document.hidden) location.href = web; }, 1500);
+    document.addEventListener('visibilitychange', () => clearTimeout(t), { once: true });
+    location.href = app;
+  } else if (!window.open(web, '_blank')) location.href = web;
+}
+$('gmail').onclick = () => {
+  $('mailTo').value = store.get(MAIL_KEY);
+  const d = $('mailDlg'); if (d.showModal) d.showModal(); else openGmail('');
+};
+$('mNo').onclick = () => $('mailDlg').close();
+$('mailForm').onsubmit = ev => {
+  ev.preventDefault();
+  const to = $('mailTo').value.trim();
+  store.set(MAIL_KEY, to); $('mailDlg').close(); openGmail(to);
+};
+
+$('clear').onclick = () => { const d = $('confirm'); if (d.showModal) d.showModal(); else { ta.value=''; refresh(); } };
+$('cNo').onclick = () => $('confirm').close();
+$('cYes').onclick = () => { $('confirm').close(); ta.value=''; live.textContent=''; refresh(); toast('Cleared'); };
+
+renderRow();
+setLang(lang, false);
+refresh();
+}
+</script>
+</body>
+</html>
