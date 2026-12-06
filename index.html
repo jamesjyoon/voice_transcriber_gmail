@@ -74,6 +74,26 @@ textarea::placeholder{color:var(--muted);font-size:16px;line-height:1.6}
 #roman{display:none;border-top:1px dashed var(--line);padding:10px 18px 14px;color:var(--muted);
   font-size:15px;max-height:30%;overflow:auto;white-space:pre-wrap}
 body.show-roman #roman{display:block}
+#tr{border-top:2px solid var(--blue);display:flex;flex-direction:column;flex:0 1 46%;min-height:200px;background:var(--bg)}
+#tr[hidden]{display:none}
+.trbar{display:flex;align-items:center;gap:2px;padding:6px 6px 2px 14px}
+.trbar .arrow{color:var(--blue);font-weight:700}
+.trbar select{flex:1;font:inherit;font-size:16px;font-weight:600;border:0;border-radius:10px;padding:6px 4px;min-height:40px;
+  background:transparent;color:var(--blue);margin-inline-start:4px}
+.mini{font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);min-width:40px;min-height:40px;border-radius:10px;
+  display:grid;place-items:center;padding:0 8px}
+.mini svg{width:22px;height:22px}
+.mini:disabled{opacity:.35}
+.mini.go{color:var(--blue)}
+#trOut{flex:1;min-height:56px;overflow-y:auto;padding:2px 18px 6px;font-size:19px;line-height:1.6;white-space:pre-wrap;color:var(--ink)}
+#trOut.stale{opacity:.55}
+#trOut .ph{color:var(--muted);font-size:15px}
+#trOut .err{color:var(--red);font-size:15px}
+.trfoot{display:flex;align-items:center;gap:8px;padding:0 14px 6px;font-size:13px;color:var(--muted)}
+.trfoot label{display:flex;align-items:center;gap:6px;min-height:32px}
+.trfoot input{width:18px;height:18px;accent-color:var(--blue)}
+.trfoot .sp{flex:1}
+.chip.tr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 #status{text-align:center;font-size:14px;color:var(--muted);min-height:22px;margin:8px 16px 0}
 #status.err{color:var(--red)}
 .dock{padding:8px 16px calc(14px + env(safe-area-inset-bottom));display:grid;
@@ -111,7 +131,8 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 <header>
   <h1>Transcribe<small id="sub">Speak · it types</small></h1>
   <span class="sp"></span>
-  <button class="chip" id="romanBtn" aria-pressed="false" hidden>Aa Romaja</button>
+  <button class="chip" id="romanBtn" aria-pressed="false" aria-label="Korean romanization" hidden>Aa</button>
+  <button class="chip tr" id="trBtn" aria-pressed="false">Translate</button>
   <button class="chip" id="clear" aria-label="Clear">Clear</button>
 </header>
 
@@ -121,6 +142,25 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
   <textarea id="text" autocapitalize="sentences" spellcheck="false"></textarea>
   <div id="live" aria-live="polite"></div>
   <div id="roman"></div>
+  <section id="tr" hidden aria-label="Translation">
+    <div class="trbar">
+      <span class="arrow" aria-hidden="true">→</span>
+      <select id="trTo" aria-label="Translate to"></select>
+      <button class="mini go" id="trGo" aria-label="Translate again">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+      <button class="mini" id="trSpeak" aria-label="Listen to translation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+      <button class="mini" id="trCopy" aria-label="Copy translation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+      <button class="mini" id="trGoogle" aria-label="Open in Google Translate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+    </div>
+    <div id="trOut" lang="en" aria-live="polite"></div>
+    <div class="trfoot">
+      <label><input type="checkbox" id="trInc" checked> Include when sending</label>
+      <span class="sp"></span><span>by MyMemory</span>
+    </div>
+  </section>
 </div>
 
 <div id="status"></div>
@@ -249,6 +289,10 @@ function setLang(l, user){
   $('sub').textContent = l.en + ' · ' + l.code;
   const ko = l.code === 'ko-KR';
   $('romanBtn').hidden = !ko;
+  if (user && changed && typeof trSchedule === 'function'){
+    if (!store.get(TR_KEY)) $('trTo').value = trDefault();   // follow the spoken language until a target is picked
+    trSchedule();
+  }
   if (!ko && document.body.classList.contains('show-roman')) $('romanBtn').click();
   document.querySelector('.lang[aria-checked=true]')?.scrollIntoView({ inline:'nearest', block:'nearest' });
   if (user && changed){
@@ -306,6 +350,7 @@ function refresh(){
   if (document.body.classList.contains('show-roman')) romanEl.textContent = romanize(ta.value) || '—';
   const empty = !ta.value.trim();
   for (const id of ['copy','share','send','clear','gmail']) $(id).disabled = empty;
+  if (typeof trSchedule === 'function') trSchedule();
 }
 ta.addEventListener('input', refresh);
 function append(text){
@@ -385,7 +430,11 @@ micBtn.onclick = () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && want){ want = false; rec && rec.stop(); ui(); } });
 
 // ----- sending -----
-const body = () => ta.value.trim();
+const body = () => {
+  const t = ta.value.trim();
+  const x = trIncluded();
+  return x ? `${t}\n\n— ${x.name} translation —\n${x.text}` : t;
+};
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroid = /Android/.test(navigator.userAgent);
 function subject(){ const d = new Date(); return `Transcript (${lang.en}) ${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
@@ -430,8 +479,156 @@ $('clear').onclick = () => { const d = $('confirm'); if (d.showModal) d.showModa
 $('cNo').onclick = () => $('confirm').close();
 $('cYes').onclick = () => { $('confirm').close(); ta.value=''; live.textContent=''; refresh(); toast('Cleared'); };
 
+// ----- translation (MyMemory free API; Google Translate as a backup) -----
+const TGT = [
+  ['en','English'],['es','Español · Spanish'],['zh-CN','中文简体 · Chinese (Simplified)'],['zh-TW','中文繁體 · Chinese (Traditional)'],
+  ['fr','Français · French'],['ko','한국어 · Korean'],['ja','日本語 · Japanese'],['de','Deutsch · German'],['it','Italiano · Italian'],
+  ['pt','Português · Portuguese'],['ru','Русский · Russian'],['uk','Українська · Ukrainian'],['ar','العربية · Arabic'],['he','עברית · Hebrew'],
+  ['hi','हिन्दी · Hindi'],['vi','Tiếng Việt · Vietnamese'],['th','ไทย · Thai'],['id','Bahasa Indonesia · Indonesian'],['ms','Bahasa Melayu · Malay'],
+  ['tr','Türkçe · Turkish'],['nl','Nederlands · Dutch'],['pl','Polski · Polish'],['sv','Svenska · Swedish'],['da','Dansk · Danish'],
+  ['no','Norsk · Norwegian'],['fi','Suomi · Finnish'],['el','Ελληνικά · Greek'],['cs','Čeština · Czech'],['sk','Slovenčina · Slovak'],
+  ['hu','Magyar · Hungarian'],['ro','Română · Romanian'],['hr','Hrvatski · Croatian'],['ca','Català · Catalan']
+];
+const TR_KEY = 'transcribe-tr-to', TR_OPEN = 'transcribe-tr-open', TR_INC = 'transcribe-tr-inc';
+const NO_SPACE = /^(zh|ja|th)/, RTL = /^(ar|he)/;
+const srcOf = l => ({ 'zh-CN':'zh-CN', 'zh-TW':'zh-TW', 'zh-HK':'zh-TW', 'nb-NO':'no' })[l.code] || l.code.split('-')[0];
+const tgtName = c => { const n = (TGT.find(t => t[0] === c) || [c, c])[1]; return n.includes(' · ') ? n.split(' · ')[1] : n; };
+$('trTo').innerHTML = TGT.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
+const trOut = $('trOut');
+let trText = '', trFor = '', trTimer = null, trBusy = 0;
+const trCache = new Map();
+
+function trTarget(){ return $('trTo').value; }
+function trDefault(){
+  const saved = store.get(TR_KEY);
+  if (saved && TGT.some(t => t[0] === saved)) return saved;
+  return srcOf(lang) === 'en' ? 'es' : 'en';
+}
+function trKeyNow(){ return srcOf(lang) + '|' + trTarget() + '|' + ta.value.trim(); }
+function trIncluded(){
+  if ($('tr').hidden || !$('trInc').checked || !trText || trFor !== trKeyNow()) return null;
+  return { name: tgtName(trTarget()), text: trText };
+}
+function trShow(html){ trOut.innerHTML = html; }
+function trSetOut(text){
+  trOut.textContent = text; trOut.classList.remove('stale');
+  const t = trTarget(); trOut.lang = t; trOut.dir = RTL.test(t) ? 'rtl' : 'auto';
+}
+function trButtons(){
+  const has = !!trText;
+  $('trSpeak').disabled = $('trCopy').disabled = !has;
+  $('trGoogle').disabled = !ta.value.trim();
+}
+
+// split text into pieces under MyMemory's 500-byte limit, keeping line breaks
+const enc = new TextEncoder(), bytes = s => enc.encode(s).length, MAXB = 450;
+function pieces(text){
+  const out = [];
+  text.split('\n').forEach((para, pi) => {
+    if (pi) out.push({ nl: true });
+    const sents = para.match(/[^.!?。！？]+[.!?。！？]*\s*|[.!?。！？]+\s*/g) || (para ? [para] : []);
+    let cur = '';
+    const flush = () => { if (cur.trim()) out.push({ q: cur.trim() }); cur = ''; };
+    for (let s of sents){
+      if (bytes(cur + s) <= MAXB){ cur += s; continue; }
+      flush();
+      while (bytes(s) > MAXB){            // a very long sentence: cut at a space, or anywhere
+        let cut = s.length;
+        while (bytes(s.slice(0, cut)) > MAXB) cut = Math.floor(cut * 0.8);
+        const sp = s.lastIndexOf(' ', cut); if (sp > cut * 0.5) cut = sp;
+        out.push({ q: s.slice(0, cut).trim() }); s = s.slice(cut);
+      }
+      cur = s;
+    }
+    flush();
+  });
+  return out;
+}
+const decodeEntities = s => { const d = document.createElement('textarea'); d.innerHTML = s; return d.value; };
+async function mm(q, sl, tl){
+  const k = sl + '|' + tl + '|' + q;
+  if (trCache.has(k)) return trCache.get(k);
+  const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${encodeURIComponent(sl + '|' + tl)}`);
+  const j = await r.json().catch(() => null);
+  const st = j && Number(j.responseStatus);
+  if (!j || st !== 200 || !j.responseData){
+    const msg = (j && (j.responseDetails || '')) + '';
+    const e = new Error(/LIMIT|FREE TRANSLATIONS|QUOTA/i.test(msg) || st === 429 ? 'quota' : (msg || 'failed'));
+    throw e;
+  }
+  const out = decodeEntities(j.responseData.translatedText || '');
+  trCache.set(k, out); return out;
+}
+async function translateNow(){
+  clearTimeout(trTimer);
+  const text = ta.value.trim(), sl = srcOf(lang), tl = trTarget(), key = trKeyNow();
+  if (!text){ trText = ''; trFor = ''; trShow('<span class="ph">Your translation will appear here.</span>'); trButtons(); return; }
+  if (sl === tl || (sl.startsWith('zh') && tl.startsWith('zh') && sl === tl)){ trText = text; trFor = key; trSetOut(text); trButtons(); return; }
+  const job = ++trBusy;
+  $('trGo').disabled = true;
+  if (!trText) trShow('<span class="ph">Translating…</span>'); else trOut.classList.add('stale');
+  try {
+    const ps = pieces(text), parts = [];
+    for (const p of ps) parts.push(p.nl ? p : { t: await mm(p.q, sl, tl) });
+    if (job !== trBusy) return;                       // a newer request replaced this one
+    const join = NO_SPACE.test(tl) ? '' : ' ';
+    let out = '', lineStart = true;
+    for (const p of parts){
+      if (p.nl){ out += '\n'; lineStart = true; continue; }
+      out += (lineStart ? '' : join) + p.t; lineStart = false;
+    }
+    trText = out; trFor = key; trSetOut(out);
+  } catch (e) {
+    if (job !== trBusy) return;
+    trOut.classList.remove('stale');
+    trShow(`<span class="err">${e.message === 'quota'
+      ? 'The free daily translation limit is used up. Tap the ↗ button to use Google Translate instead.'
+      : 'Couldn’t translate right now — check your connection, or tap ↗ to use Google Translate.'}</span>`);
+    trText = ''; trFor = '';
+  } finally {
+    if (job === trBusy) $('trGo').disabled = false;
+    trButtons();
+  }
+}
+// re-translate automatically a moment after the text changes (only changed sentences are re-sent)
+function trSchedule(){
+  if ($('tr').hidden) return;
+  trButtons();
+  if (trFor && trFor !== trKeyNow()) trOut.classList.add('stale');
+  clearTimeout(trTimer);
+  trTimer = setTimeout(translateNow, 1200);
+}
+function trOpen(on){
+  $('tr').hidden = !on; $('trBtn').setAttribute('aria-pressed', on); store.set(TR_OPEN, on ? '1' : '');
+  if (on){ trButtons(); translateNow(); }
+  else { speechSynthesis?.cancel?.(); }
+}
+$('trBtn').onclick = () => trOpen($('tr').hidden);
+$('trGo').onclick = translateNow;
+$('trTo').onchange = () => { store.set(TR_KEY, trTarget()); trText = ''; trFor = ''; translateNow(); };
+$('trInc').checked = store.get(TR_INC, '1') === '1';
+$('trInc').onchange = () => store.set(TR_INC, $('trInc').checked ? '1' : '0');
+$('trCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(trText); toast('Translation copied'); } catch { toast('Couldn’t copy'); }
+};
+$('trGoogle').onclick = () => {
+  const url = `https://translate.google.com/?sl=${encodeURIComponent(srcOf(lang))}&tl=${encodeURIComponent(trTarget())}&text=${encodeURIComponent(ta.value.trim())}&op=translate`;
+  if (!window.open(url, '_blank')) location.href = url;
+};
+$('trSpeak').onclick = () => {
+  if (!('speechSynthesis' in window)) return toast('Speech isn’t available here');
+  if (speechSynthesis.speaking){ speechSynthesis.cancel(); return; }
+  const u = new SpeechSynthesisUtterance(trText);
+  u.lang = trTarget();
+  const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(trTarget().toLowerCase().split('-')[0]));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+};
+
 renderRow();
 setLang(lang, false);
+$('trTo').value = trDefault();
+if (store.get(TR_OPEN) === '1') trOpen(true);
 refresh();
 }
 </script>

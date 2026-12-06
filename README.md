@@ -18,6 +18,7 @@ Tap a tab to switch, or **All** to search the full list — languages you pick a
 - Live speech-to-text (uses the browser's built-in speech recognition)
 - **Gmail** — opens the Gmail app (or Gmail on the web) with the transcript filled in; never uses the default Mail/Outlook app
 - **Text** — opens Messages with the transcript filled in
+- **Translate** — shows a live translation into 33 languages under the transcript (updates as you speak); listen to it, copy it, or open it in Google Translate. "Include when sending" adds the translation to Gmail, Text and Share. Translations come from the free MyMemory service (about 5,000 characters a day per device); the text is sent to MyMemory to translate it.
 - **Share** — share sheet (KakaoTalk, WhatsApp, Notes…)
 - Editable transcript, saved on the device
 - Korean romanization toggle (letter-by-letter Revised Romanization)
