@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Support — Transcribe</title>
+<link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#17181c;--muted:#6b6e76;--line:#e6e3dc;--red:#c8102e;--blue:#0047a0}
+@media (prefers-color-scheme:dark){:root{--bg:#121418;--ink:#eceef2;--muted:#9599a3;--line:#2c3038;--blue:#5b8fe0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px}
+h2{font-size:19px;margin:28px 0 6px}
+.muted{color:var(--muted);font-size:15px}
+a{color:var(--blue)}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input,textarea,select{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:140px;resize:vertical}
+button{margin-top:18px;font:inherit;font-weight:600;color:#fff;background:var(--red);border:0;border-radius:12px;padding:13px 22px;min-height:48px;cursor:pointer}
+button:disabled{opacity:.6}
+.hp{position:absolute;left:-9999px}
+#status{margin-top:14px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Transcribe Support</h1>
+<p class="muted">Questions, bugs or ideas — we read every message.</p>
+
+<h2>Common questions</h2>
+<p><strong>The mic doesn't work.</strong> Settings › Apps › Transcribe: turn on Microphone and Speech Recognition.</p>
+<p><strong>My language isn't listed or stops working offline.</strong> Add it under Settings › General › Keyboard › Dictation Languages. Some languages need an internet connection.</p>
+<p><strong>Translation says the pair isn't supported.</strong> Free translation uses Apple's on-device languages. Transcribe Pro's AI translation covers more pairs.</p>
+<p><strong>Gmail opens in Safari.</strong> Install the Gmail app and Transcribe will open it instead.</p>
+<p><strong>Restore or cancel Pro.</strong> In the app: ⋯ › Get Transcribe Pro › Restore Purchases. To cancel: Settings › your name › Subscriptions.</p>
+<p>Also see the <a href="privacy.html">privacy policy</a>.</p>
+
+<h2>Contact us</h2>
+<form id="f">
+  <label for="email">Your email</label>
+  <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+  <label for="topic">Topic</label>
+  <select id="topic" name="topic">
+    <option>Problem / bug</option><option>Subscription</option><option>Feature idea</option><option>Other</option>
+  </select>
+  <label for="message">Message</label>
+  <textarea id="message" name="message" required placeholder="What happened? Which iPhone and iOS version?"></textarea>
+  <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button id="send" type="submit">Send</button>
+  <p id="status" role="status" aria-live="polite"></p>
+</form>
+</main>
+<script>
+const form = document.getElementById('f'), status = document.getElementById('status'), btn = document.getElementById('send');
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  btn.disabled = true; status.textContent = 'Sending…'; status.style.color = '';
+  const data = Object.fromEntries(new FormData(form));
+  data._subject = 'Transcribe support: ' + data.topic;
+  try {
+    const r = await fetch('https://formspree.io/f/mnpvqrwo', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data)
+    });
+    if (!r.ok) throw new Error();
+    form.reset(); status.textContent = 'Thanks! We’ll reply by email.'; status.style.color = 'var(--blue)';
+  } catch {
+    status.textContent = 'Couldn’t send. Please check your connection and try again.'; status.style.color = 'var(--red)';
+  }
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
