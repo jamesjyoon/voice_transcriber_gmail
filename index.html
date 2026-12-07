@@ -286,7 +286,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 {
 // ===== Settings: paste your links here =====
 const CONFIG = {
-  WAITLIST_URL: '',   // Formspree form endpoint, e.g. 'https://formspree.io/f/abcdwxyz'
+  WAITLIST_URL: 'https://formspree.io/f/mnpvqrwo',   // Formspree form endpoint
   TIP_URL: ''         // tip page, e.g. 'https://buymeacoffee.com/yourname' or 'https://ko-fi.com/yourname'
 };
 // ===========================================
@@ -610,11 +610,21 @@ $('proForm').onsubmit = async ev => {
   $('proGo').disabled = true; msg.textContent = 'Sending…';
   try {
     const r = await fetch(CONFIG.WAITLIST_URL, { method:'POST', headers:{ 'Accept':'application/json', 'Content-Type':'application/json' }, body: JSON.stringify(data) });
-    if (!r.ok) throw new Error(String(r.status));
-    store.set(PRO_JOINED, '1'); proDone();
+    if (r.ok){ store.set(PRO_JOINED, '1'); proDone(); return; }
+    // Formspree explains rejections as {"errors":[{"field":"email","message":"..."}]}
+    const j = await r.json().catch(() => ({}));
+    const errs = Array.isArray(j.errors) ? j.errors : [];
+    const emailErr = errs.find(e => e.field === 'email');
+    msg.className = 'err';
+    msg.textContent = emailErr ? 'Please check your email address: ' + emailErr.message
+      : errs.length ? errs.map(e => e.message).join(' ')
+      : r.status === 429 ? 'Too many sign-ups right now — please try again later.'
+      : 'Couldn’t sign you up right now — please try again.';
+    if (emailErr) $('proEmail').focus();
   } catch {
     msg.className = 'err'; msg.textContent = 'Couldn’t sign you up — check your connection and try again.';
-    $('proGo').disabled = false;
+  } finally {
+    if (!store.get(PRO_JOINED)) $('proGo').disabled = false;
   }
 };
 // After the 5th message sent, show a small, dismissible "Enjoying Transcribe?" bar — once.
