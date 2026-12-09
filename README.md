@@ -50,10 +50,9 @@ The ✨ AI features run on the same Cloudflare Worker as the iPhone app (`server
 
 **Pro only.** The AI tools work only with a valid Pro code; everyone else sees them locked (🔒 Pro), and tapping one opens the Pro screen. If you later want visitors to get a taste, set `WEB_FREE_PER_DAY` in `wrangler.toml` to e.g. `"3"` free tries a day (capped overall by `WEB_FREE_DAILY_CHARS`).
 
-**Selling Pro:** set `CONFIG.PRO_URL` in `index.html` to your payment page (e.g. a monthly Buy Me a Coffee membership) and `CONFIG.PRO_PRICE` to its price. The Pro screen then shows a "★ Get Pro — $4.99/month" button instead of the waitlist; after someone pays, email them a Pro code.
+**Selling Pro (automatic Stripe checkout):** the Pro screen shows "★ $29.99 / year" and "$4.99 / month" buttons (prices in `CONFIG.PRICES`). They open Stripe's secure checkout. After paying, the visitor comes straight back with Pro turned on, and is shown their Pro code to use on other devices. "Manage subscription" opens Stripe's page to cancel or change card. When a subscription ends, Pro switches off within about 6 hours. Setup is in the voice_transcriber_ios README ("Sell Pro on the website with Stripe").
 
-**Pro codes (how to charge for it):** make up codes, for example `GOLD-7Q2M`, and save them on the server as one comma-separated secret:
+**Hand-made codes** (for friends and testers): save them on the server as one comma-separated secret, then give them out; they're entered under ★ Pro › "Have a Pro code?".
 ```bash
 npx wrangler secret put WEB_PRO_CODES
 ```
-Give a code to each paying supporter. They enter it under ★ Pro › "Have a Pro code?" and get up to 20,000-character notes and up to `DAILY_CHAR_LIMIT` characters a day. To revoke a code, remove it from the list and run the command again.

@@ -201,6 +201,16 @@ dialog button.danger{background:var(--red);color:#fff}dialog button.go{backgroun
 .buy{display:flex;justify-content:center;align-items:center;gap:6px;background:#b8860b;color:#fff;text-decoration:none;font-weight:700;
   border-radius:12px;padding:12px 16px;min-height:48px;margin:0 0 6px}
 #buyBox[hidden]{display:none}
+.buy{width:100%;border:0;font:inherit;font-size:16px;cursor:pointer}
+.buy small{font-weight:600;font-size:12.5px;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 8px}
+.buy.alt{background:transparent;color:#8a6100;border:1.5px solid #b8860b}
+@media(prefers-color-scheme:dark){.buy.alt{color:#e8b64c;border-color:#e8b64c}}
+.buy:disabled{opacity:.6}
+#buyMsg{min-height:18px;font-size:13.5px;margin:4px 0 0}
+#buyMsg.err{color:var(--red)}
+#proActive[hidden]{display:none}
+#proActive h2{margin:0 0 4px;font-size:24px}
+#myCode{flex:1;font:600 13.5px/1.3 ui-monospace,Menlo,monospace;background:var(--paper);border-radius:10px;padding:12px 10px;white-space:nowrap;overflow-x:auto}
 @media(prefers-color-scheme:dark){.mini.ai{color:#b796f0}}
 details.code{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
 details.code summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px}
@@ -289,6 +299,14 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
   <div id="langList" role="listbox" aria-label="All languages"></div>
 </dialog>
 <dialog id="proDlg" aria-labelledby="proTitle">
+  <div id="proActive" hidden>
+    <h2>★ You have Transcribe Pro</h2>
+    <p class="lede">The ✨ AI tools are unlocked in this browser.</p>
+    <p class="fine" style="margin:0 0 6px">Your Pro code — keep it to turn on Pro on another phone or computer (★ Pro › Have a Pro code?):</p>
+    <div class="coderow"><code id="myCode"></code><button type="button" id="myCodeCopy">Copy</button></div>
+    <p id="manageMsg" class="fine"></p>
+    <div class="row" style="margin-top:12px"><button type="button" id="manageSub" hidden>Manage subscription</button><button type="button" class="go" id="proActiveClose">Done</button></div>
+  </div>
   <div id="proBody">
     <h2 id="proTitle">Transcribe Pro is coming</h2>
     <p class="lede">Join the waitlist to get early access and a launch discount.</p>
@@ -298,8 +316,10 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
       <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>✨ AI translation</b> — natural, with the tone you choose</span></li>
     </ul>
     <div id="buyBox" hidden>
-      <a class="buy" id="buyPro" href="#" target="_blank" rel="noopener">★ Get Pro</a>
-      <p class="fine" style="margin:0 0 6px">After paying you’ll get a Pro code by email — enter it below.</p>
+      <button type="button" class="buy" data-plan="yearly"></button>
+      <button type="button" class="buy alt" data-plan="monthly"></button>
+      <p id="buyMsg" aria-live="polite"></p>
+      <p class="fine" style="margin:0 0 6px">Secure payment by Stripe. Cancel anytime. Pro turns on as soon as you’re back here.</p>
     </div>
     <form id="proForm" novalidate>
       <fieldset><legend>What would you use most?</legend>
@@ -366,8 +386,8 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 const CONFIG = {
   WAITLIST_URL: 'https://formspree.io/f/mnpvqrwo',   // Formspree form endpoint
   TIP_URL: 'https://buymeacoffee.com/thejamesyox',  // tip page
-  PRO_URL: '',          // where people pay for Pro (e.g. a Buy Me a Coffee membership page); they get a Pro code after paying
-  PRO_PRICE: '$4.99/month',
+  CHECKOUT: true,       // sell Pro with Stripe checkout through your server (needs AI_URL and Stripe set up on the server)
+  PRICES: { monthly: '$4.99 / month', yearly: '$29.99 / year', yearlyNote: 'save 50%' },
   AI_URL: ''   // your Cloudflare Worker, e.g. 'https://transcribe-api.yourname.workers.dev' (see voice_transcriber_ios/server)
 };
 // ===========================================
@@ -661,15 +681,49 @@ function proDone(){
     + '<div class="row" style="margin-top:14px"><button type="button" class="go" id="proClose">Close</button></div>';
   $('proClose').onclick = () => $('proDlg').close();
 }
-const canBuy = /^https:\/\//.test(CONFIG.PRO_URL || '') && !!CONFIG.AI_URL;
+const canBuy = !!CONFIG.AI_URL && !!CONFIG.CHECKOUT;
 if (canBuy){
+  const P = CONFIG.PRICES || {};
   $('proTitle').textContent = 'Transcribe Pro';
   $('proBody').querySelector('.lede').textContent = 'AI tools for your transcripts.';
-  $('buyPro').href = CONFIG.PRO_URL; $('buyPro').textContent = '★ Get Pro — ' + CONFIG.PRO_PRICE;
+  document.querySelector('.buy[data-plan=yearly]').innerHTML = `★ ${P.yearly || 'Yearly'}` + (P.yearlyNote ? ` <small>${P.yearlyNote}</small>` : '');
+  document.querySelector('.buy[data-plan=monthly]').textContent = P.monthly || 'Monthly';
   $('buyBox').hidden = false; $('proForm').hidden = true;
 }
+// Stripe checkout: the server creates a checkout page; after paying, Stripe sends the visitor back here.
+document.querySelectorAll('.buy[data-plan]').forEach(b => b.onclick = async () => {
+  const msg = $('buyMsg'); msg.className = ''; msg.textContent = 'Opening secure checkout…';
+  document.querySelectorAll('.buy').forEach(x => x.disabled = true);
+  try {
+    const r = await aiFetch('/v1/web/checkout', { body: { plan: b.dataset.plan }, code: '' });
+    if (r.ok && r.j.url){ location.href = r.j.url; return; }
+    msg.className = 'err'; msg.textContent = r.j.error || 'Couldn’t open checkout. Please try again.';
+  } catch { msg.className = 'err'; msg.textContent = 'Couldn’t open checkout — check your connection.'; }
+  document.querySelectorAll('.buy').forEach(x => x.disabled = false);
+});
+function proPanels(){
+  const on = isPro();
+  $('proActive').hidden = !on; $('proBody').hidden = on; $('codeBox').hidden = on || !AI_BASE;
+  $('tipRow').hidden = on || !/^https:\/\//.test(CONFIG.TIP_URL);
+  if (on){
+    $('myCode').textContent = proCode(); $('manageMsg').textContent = '';
+    $('manageSub').hidden = !(aiMe && aiMe.manage);
+    if (!aiMe) aiRefreshMe().then(() => { $('manageSub').hidden = !(aiMe && aiMe.manage); });
+  }
+}
+$('proActiveClose').onclick = () => $('proDlg').close();
+$('myCodeCopy').onclick = async () => { try { await navigator.clipboard.writeText(proCode()); toast('Code copied'); } catch { toast('Couldn’t copy'); } };
+$('manageSub').onclick = async () => {
+  $('manageMsg').textContent = 'Opening…';
+  try {
+    const r = await aiFetch('/v1/web/portal', { body: {} });
+    if (r.ok && r.j.url){ location.href = r.j.url; return; }
+    $('manageMsg').textContent = r.j.error || 'Couldn’t open subscription settings.';
+  } catch { $('manageMsg').textContent = 'Couldn’t open subscription settings — check your connection.'; }
+};
 function openPro(code){
   $('nudge').hidden = true;
+  proPanels();
   if (code === true && !$('codeBox').hidden) $('codeBox').open = true;
   if (store.get(PRO_JOINED) && !canBuy) proDone();
   if (!CONFIG.WAITLIST_URL && CONFIG.TIP_URL && !previewPro){
@@ -1011,7 +1065,7 @@ $('codeGo').onclick = async () => {
   msg.textContent = 'Checking…';
   try {
     const r = await aiFetch('/v1/web/me', { code });
-    if (r.ok && r.j.pro){ store.set(CODE_KEY, code); aiMe = r.j; msg.textContent = '★ Pro is on for this browser — the ✨ AI tools are unlocked. Thank you!'; proMark(); aiMenuState(); }
+    if (r.ok && r.j.pro){ store.set(CODE_KEY, code); aiMe = r.j; proMark(); aiMenuState(); proPanels(); toast('★ Pro is on'); }
     else { msg.className = 'err'; msg.textContent = r.status === 401 ? 'That code isn’t valid.' : 'Couldn’t check the code right now.'; }
   } catch { msg.className = 'err'; msg.textContent = 'Couldn’t check the code — check your connection.'; }
 };
@@ -1019,9 +1073,35 @@ function proMark(){
   const on = !!proCode();
   $('proBtn').classList.toggle('on', on);
   $('proBtn').setAttribute('aria-label', on ? 'Pro is active' : 'Transcribe Pro');
-  if (on){ $('proCode').value = proCode(); $('codeBox').open = true; }
+  $('codeBox').hidden = on || !AI_BASE;
 }
 proMark();
+
+// Back from Stripe checkout
+{
+  const q = new URLSearchParams(location.search), result = q.get('checkout'), session = q.get('session_id');
+  if (result){
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (result === 'cancel') setTimeout(() => toast('Checkout cancelled'), 300);
+    if (result === 'success' && session && AI_BASE){
+      setStatus('Activating Pro…');
+      (async () => {
+        for (let i = 0; i < 5; i++){            // the payment can take a few seconds to settle
+          try {
+            const r = await aiFetch('/v1/web/claim', { body: { session }, code: '' });
+            if (r.ok && r.j.code){
+              store.set(CODE_KEY, r.j.code); aiMe = null; proMark(); setStatus('');
+              openPro(); toast('Welcome to Pro ★'); return;
+            }
+            if (r.status !== 402 && r.status < 500) break;
+          } catch {}
+          await new Promise(res => setTimeout(res, 2000));
+        }
+        setStatus('Your payment went through, but Pro didn’t turn on. Reload this page, or contact support.', true);
+      })();
+    }
+  }
+}
 
 renderRow();
 setLang(lang, false);
