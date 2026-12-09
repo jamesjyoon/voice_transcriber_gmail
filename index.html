@@ -195,6 +195,12 @@ dialog button.danger{background:var(--red);color:#fff}dialog button.go{backgroun
 .airow button:disabled{opacity:.4}
 .airow .sp{flex:1}
 .mini.ai{color:#6a3db3;font-size:18px}
+.chip.pro.on{background:#b8860b;border-color:#b8860b;color:#fff}
+.aiopts.locked b::after{content:"  🔒 Pro";font-size:12px;font-weight:700;color:#8a6100}
+#aiFoot .lock{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.buy{display:flex;justify-content:center;align-items:center;gap:6px;background:#b8860b;color:#fff;text-decoration:none;font-weight:700;
+  border-radius:12px;padding:12px 16px;min-height:48px;margin:0 0 6px}
+#buyBox[hidden]{display:none}
 @media(prefers-color-scheme:dark){.mini.ai{color:#b796f0}}
 details.code{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
 details.code summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px}
@@ -287,11 +293,14 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
     <h2 id="proTitle">Transcribe Pro is coming</h2>
     <p class="lede">Join the waitlist to get early access and a launch discount.</p>
     <ul>
-      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>Unlimited AI translation</b> — natural, high-quality, no daily limit</span></li>
-      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>AI summaries</b> — turn a conversation into notes or a polite email</span></li>
-      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>Transcribe audio files</b> — voice memos, lectures, recorded calls</span></li>
-      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>Saved history</b> — search past transcripts, export to PDF or Word</span></li>
+      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>✨ AI polish</b> — fixes grammar, punctuation and “um”s in one tap</span></li>
+      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>✨ AI summaries &amp; emails</b> — turn a conversation into notes or a polite email</span></li>
+      <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>✨ AI translation</b> — natural, with the tone you choose</span></li>
     </ul>
+    <div id="buyBox" hidden>
+      <a class="buy" id="buyPro" href="#" target="_blank" rel="noopener">★ Get Pro</a>
+      <p class="fine" style="margin:0 0 6px">After paying you’ll get a Pro code by email — enter it below.</p>
+    </div>
     <form id="proForm" novalidate>
       <fieldset><legend>What would you use most?</legend>
         <div class="opts">
@@ -357,6 +366,8 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 const CONFIG = {
   WAITLIST_URL: 'https://formspree.io/f/mnpvqrwo',   // Formspree form endpoint
   TIP_URL: 'https://buymeacoffee.com/thejamesyox',  // tip page
+  PRO_URL: '',          // where people pay for Pro (e.g. a Buy Me a Coffee membership page); they get a Pro code after paying
+  PRO_PRICE: '$4.99/month',
   AI_URL: ''   // your Cloudflare Worker, e.g. 'https://transcribe-api.yourname.workers.dev' (see voice_transcriber_ios/server)
 };
 // ===========================================
@@ -650,9 +661,17 @@ function proDone(){
     + '<div class="row" style="margin-top:14px"><button type="button" class="go" id="proClose">Close</button></div>';
   $('proClose').onclick = () => $('proDlg').close();
 }
-function openPro(){
+const canBuy = /^https:\/\//.test(CONFIG.PRO_URL || '') && !!CONFIG.AI_URL;
+if (canBuy){
+  $('proTitle').textContent = 'Transcribe Pro';
+  $('proBody').querySelector('.lede').textContent = 'AI tools for your transcripts.';
+  $('buyPro').href = CONFIG.PRO_URL; $('buyPro').textContent = '★ Get Pro — ' + CONFIG.PRO_PRICE;
+  $('buyBox').hidden = false; $('proForm').hidden = true;
+}
+function openPro(code){
   $('nudge').hidden = true;
-  if (store.get(PRO_JOINED)) proDone();
+  if (code === true && !$('codeBox').hidden) $('codeBox').open = true;
+  if (store.get(PRO_JOINED) && !canBuy) proDone();
   if (!CONFIG.WAITLIST_URL && CONFIG.TIP_URL && !previewPro){
     $('proTitle').textContent = 'Support Transcribe';
   }
@@ -862,6 +881,7 @@ const CODE_KEY = 'transcribe-pro-code', TONE_KEY = 'transcribe-ai-tone';
 const TASKS = { polish:'Polished', summarize:'Summary', email:'Email draft', translate:'AI translation' };
 let aiTask = '', aiResult = '', aiJob = 0, aiMe = null;
 const proCode = () => store.get(CODE_KEY);
+const isPro = () => !!(AI_BASE && proCode());   // AI tools are for Pro (code holders) only
 $('aiTone').value = store.get(TONE_KEY, 'natural');
 $('aiTone').onchange = () => store.set(TONE_KEY, $('aiTone').value);
 if (AI_BASE) $('codeBox').hidden = false;
@@ -876,25 +896,30 @@ async function aiFetch(path, opts = {}){
 }
 function aiFootRender(){
   const f = $('aiFoot'); f.className = 'aifoot';
-  if (!AI_BASE){ f.innerHTML = 'AI tools are launching soon. <button type="button" id="aiWait">Join the waitlist</button>'; }
-  else if (!aiMe){ f.textContent = ''; return; }
-  else if (aiMe.pro){ f.textContent = '★ Pro active — longer notes and many more AI uses each day.'; return; }
-  else {
-    f.innerHTML = `${aiMe.remaining} of ${aiMe.freePerDay} free AI tries left today. <button type="button" id="aiWait">★ Get Pro</button>`;
+  if (!isPro()){
+    f.innerHTML = !AI_BASE
+      ? '<span class="lock">🔒 AI tools are coming to Transcribe Pro.</span><button type="button" id="aiWait">Join the waitlist</button>'
+      : `<span class="lock">🔒 AI tools are part of Transcribe Pro.</span><button type="button" id="aiWait">${canBuy ? '★ Get Pro' : 'Learn more'}</button> · <button type="button" id="aiCode">I have a Pro code</button>`;
+    $('aiWait').onclick = () => { $('aiDlg').close(); openPro(); };
+    if ($('aiCode')) $('aiCode').onclick = () => { $('aiDlg').close(); openPro(true); };
+    return;
   }
-  const b = $('aiWait'); if (b) b.onclick = () => { $('aiDlg').close(); openPro(); };
+  f.textContent = aiMe && aiMe.pro ? '★ Pro active' : '';
 }
+function proLost(){ store.set(CODE_KEY, ''); aiMe = null; proMark(); aiMenuState(); aiFootRender(); }
 async function aiRefreshMe(){
-  if (!AI_BASE) return aiFootRender();
+  if (!isPro()) return aiFootRender();
   try {
     const r = await aiFetch('/v1/web/me');
-    if (r.status === 401 && proCode()){ store.set(CODE_KEY, ''); return aiRefreshMe(); }   // code no longer valid
+    if (r.status === 401 || (r.ok && !r.j.pro)) return proLost();   // code no longer valid
     aiMe = r.ok ? r.j : null;
   } catch { aiMe = null; }
   aiFootRender();
 }
 function aiMenuState(){
-  const empty = !ta.value.trim();
+  const locked = !isPro(), empty = !ta.value.trim() && !locked;
+  document.querySelector('.aiopts').classList.toggle('locked', locked);
+  $('aiTone').disabled = locked;
   document.querySelectorAll('.aiopts button').forEach(b => b.disabled = empty);
   $('aiTrSub').textContent = empty ? 'Record or type something first' : `Natural translation into ${tgtName(trTarget())} (choose the language under 文A)`;
 }
@@ -906,12 +931,12 @@ function aiOpen(){
 function aiShowErr(msg, pro){
   $('aiOut').innerHTML = '';
   const s = document.createElement('div'); s.className = 'err'; s.textContent = msg;
-  if (pro){ const b = document.createElement('button'); b.className = 'go'; b.textContent = AI_BASE ? '★ Get Pro' : 'Join the waitlist'; b.onclick = () => { $('aiDlg').close(); openPro(); }; s.append(b); }
+  if (pro){ const b = document.createElement('button'); b.className = 'go'; b.textContent = '★ Get Pro'; b.onclick = () => { $('aiDlg').close(); openPro(true); }; s.append(b); }
   $('aiOut').append(s);
 }
 // Runs one AI task on the transcript. Returns the text, or throws an Error with .pro = true if Pro would help.
 async function aiRun(task){
-  if (!AI_BASE){ const e = new Error('AI tools are launching soon — join the waitlist to hear first.'); e.pro = true; throw e; }
+  if (!isPro()){ const e = new Error('AI tools are part of Transcribe Pro.'); e.pro = true; throw e; }
   let r;
   try {
     r = await aiFetch('/v1/web/ai', { body: { task, text: ta.value.trim(), source: lang.en, target: tgtName(trTarget()), tone: $('aiTone').value } });
@@ -919,13 +944,15 @@ async function aiRun(task){
   if (aiMe && typeof r.j.remaining === 'number') { aiMe.remaining = r.j.remaining; aiFootRender(); }
   if (!r.ok){
     const e = new Error(r.j.error || `The AI service isn’t available right now (error ${r.status}).`);
-    e.pro = ['free_limit','free_budget','too_long'].includes(r.j.code);
+    e.pro = ['free_limit','free_budget','too_long','pro_required','bad_code'].includes(r.j.code);
+    if (['pro_required','bad_code'].includes(r.j.code)) { proLost(); e.message = 'Your Pro code is no longer active. Please enter a current code.'; }
     if (r.j.code === 'free_limit' && aiMe) { aiMe.remaining = 0; aiFootRender(); }
     throw e;
   }
   return r.j.text + (r.j.truncated ? '\n\n…' : '');
 }
 async function aiStart(task){
+  if (!isPro()){ $('aiDlg').close(); openPro(); return; }
   aiTask = task; aiResult = '';
   const job = ++aiJob;
   $('aiMenu').hidden = true; $('aiRes').hidden = false;
@@ -966,13 +993,14 @@ $('aiUse').onclick = () => {
 };
 // translation panel ✨ button: AI translation straight into the panel
 $('trAI').onclick = async () => {
+  if (!isPro()) return openPro();
   if (!ta.value.trim()) return;
   trBusy++; clearTimeout(trTimer);
   trShow('<span class="ph">✨ Translating with AI…</span>');
   try { trUseAI(await aiRun('translate')); }
   catch (e) {
     trShow('<span class="err"></span>'); trOut.firstChild.textContent = e.message;
-    if (e.pro){ const b = document.createElement('button'); b.className = 'mini go'; b.textContent = AI_BASE ? '★ Get Pro' : 'Join the waitlist'; b.onclick = openPro; trOut.append(b); }
+    if (e.pro){ const b = document.createElement('button'); b.className = 'mini go'; b.textContent = '★ Get Pro'; b.onclick = () => openPro(true); trOut.append(b); }
     trText = ''; trFor = ''; trButtons();
   }
 };
@@ -983,14 +1011,14 @@ $('codeGo').onclick = async () => {
   msg.textContent = 'Checking…';
   try {
     const r = await aiFetch('/v1/web/me', { code });
-    if (r.ok && r.j.pro){ store.set(CODE_KEY, code); aiMe = r.j; msg.textContent = '★ Pro is on for this browser. Thank you!'; proMark(); }
+    if (r.ok && r.j.pro){ store.set(CODE_KEY, code); aiMe = r.j; msg.textContent = '★ Pro is on for this browser — the ✨ AI tools are unlocked. Thank you!'; proMark(); aiMenuState(); }
     else { msg.className = 'err'; msg.textContent = r.status === 401 ? 'That code isn’t valid.' : 'Couldn’t check the code right now.'; }
   } catch { msg.className = 'err'; msg.textContent = 'Couldn’t check the code — check your connection.'; }
 };
 function proMark(){
   const on = !!proCode();
   $('proBtn').classList.toggle('on', on);
-  $('proBtn').lastChild.textContent = on ? 'Pro ✓' : 'Pro';
+  $('proBtn').setAttribute('aria-label', on ? 'Pro is active' : 'Transcribe Pro');
   if (on){ $('proCode').value = proCode(); $('codeBox').open = true; }
 }
 proMark();

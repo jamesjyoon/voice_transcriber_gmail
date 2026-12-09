@@ -19,7 +19,7 @@ Tap a tab to switch, or **All** to search the full list — languages you pick a
 - **Gmail** — opens the Gmail app (or Gmail on the web) with the transcript filled in; never uses the default Mail/Outlook app
 - **Text** — opens Messages with the transcript filled in
 - **Translate** — shows a live translation into 33 languages under the transcript (updates as you speak); listen to it, copy it, or open it in Google Translate. "Include when sending" adds the translation to Gmail, Text and Share. Translations come from the free MyMemory service (about 5,000 characters a day per device); the text is sent to MyMemory to translate it.
-- **✨ AI tools** — *Polish* (fix grammar, punctuation and filler words), *Summarize* (gist, key points, action items), *Turn into an email*, and *Translate with AI* (also the ✨ button in the translation panel), with a tone choice. Replace the transcript, add the result below it, or copy it. Free visitors get a few AI tries a day; a **Pro code** unlocks more.
+- **✨ AI tools** — *Polish* (fix grammar, punctuation and filler words), *Summarize* (gist, key points, action items), *Turn into an email*, and *Translate with AI* (also the ✨ button in the translation panel), with a tone choice. Replace the transcript, add the result below it, or copy it. AI tools are for **Pro** subscribers: they unlock them with a Pro code.
 - **Share** — share sheet (KakaoTalk, WhatsApp, Notes…)
 - Editable transcript, saved on the device
 - Korean romanization toggle (letter-by-letter Revised Romanization)
@@ -43,15 +43,17 @@ You can preview the Pro screen before setup by opening the app link with `#pro` 
 After someone sends 5 transcripts, a small dismissible "Enjoying Transcribe?" bar appears once. When the free daily translation limit runs out, the message also points to Pro.
 
 ## AI tools (setup)
-The ✨ AI features run on the same Cloudflare Worker as the iPhone app (`server/` in [voice_transcriber_ios](https://github.com/jamesjyoon/voice_transcriber_ios)), so your Claude API key never appears in this page. Until it's connected, the AI menu says the tools are "launching soon" and points to the waitlist.
+The ✨ AI features run on the same Cloudflare Worker as the iPhone app (`server/` in [voice_transcriber_ios](https://github.com/jamesjyoon/voice_transcriber_ios)), so your Claude API key never appears in this page. Until it's connected, the AI menu says the tools are "coming to Transcribe Pro" and points to the waitlist.
 
 1. Deploy the Worker (steps in the voice_transcriber_ios README, section 3). `WEB_ORIGINS` in its `wrangler.toml` must include `https://jamesjyoon.github.io`.
 2. Paste the Worker address into `CONFIG.AI_URL` in `index.html`, e.g. `AI_URL: 'https://transcribe-api.yourname.workers.dev'`, and push.
 
-Limits (in `wrangler.toml`): each visitor gets `WEB_FREE_PER_DAY` free tries (default 5) on notes up to `WEB_FREE_MAX_CHARS` (3,000), and all free use together is capped at `WEB_FREE_DAILY_CHARS` (200,000 characters) a day to keep your cost predictable. A failed try doesn't count.
+**Pro only.** The AI tools work only with a valid Pro code; everyone else sees them locked (🔒 Pro), and tapping one opens the Pro screen. If you later want visitors to get a taste, set `WEB_FREE_PER_DAY` in `wrangler.toml` to e.g. `"3"` free tries a day (capped overall by `WEB_FREE_DAILY_CHARS`).
+
+**Selling Pro:** set `CONFIG.PRO_URL` in `index.html` to your payment page (e.g. a monthly Buy Me a Coffee membership) and `CONFIG.PRO_PRICE` to its price. The Pro screen then shows a "★ Get Pro — $4.99/month" button instead of the waitlist; after someone pays, email them a Pro code.
 
 **Pro codes (how to charge for it):** make up codes, for example `GOLD-7Q2M`, and save them on the server as one comma-separated secret:
 ```bash
 npx wrangler secret put WEB_PRO_CODES
 ```
-Give a code to each paying supporter (for example a monthly Buy Me a Coffee membership). They enter it under ★ Pro › "Have a Pro code?" and get up to 20,000-character notes and up to `DAILY_CHAR_LIMIT` characters a day. To revoke a code, remove it from the list and run the command again.
+Give a code to each paying supporter. They enter it under ★ Pro › "Have a Pro code?" and get up to 20,000-character notes and up to `DAILY_CHAR_LIMIT` characters a day. To revoke a code, remove it from the list and run the command again.
