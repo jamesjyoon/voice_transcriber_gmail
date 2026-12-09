@@ -162,6 +162,46 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 dialog p{margin:0 0 18px}dialog .row{display:flex;gap:10px;justify-content:flex-end}
 dialog button{font:inherit;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--paper);color:var(--ink)}
 dialog button.danger{background:var(--red);color:#fff}dialog button.go{background:var(--blue);color:#fff}
+/* AI tools */
+.chip.ai{display:flex;align-items:center;gap:4px;border-color:#7a4cc2;color:#6a3db3;font-weight:700}
+@media(prefers-color-scheme:dark){.chip.ai{color:#b796f0;border-color:#b796f0}}
+@media(max-width:440px){.chip.ai .lbl{display:none}.chip.ai{padding:6px 10px}}
+#aiDlg{width:min(440px,94vw);max-height:90vh;padding:0;display:none;flex-direction:column}
+#aiDlg[open]{display:flex}
+#aiDlg h2{margin:0;font-size:21px;line-height:1.2}
+.aihead{display:flex;align-items:center;gap:8px;padding:18px 18px 8px}
+.aihead h2{flex:1}
+.aihead .x{background:transparent;min-width:44px;padding:0;font-size:20px;color:var(--muted)}
+#aiMenu,#aiRes{display:flex;flex-direction:column;min-height:0}
+#aiMenu[hidden],#aiRes[hidden]{display:none}
+.aiopts{display:grid;gap:8px;padding:4px 14px 6px}
+.aiopts button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:start;width:100%;
+  border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;min-height:60px}
+.aiopts button:hover{background:var(--paper)}
+.aiopts button:disabled{opacity:.45}
+.aiopts b{font-size:16px}.aiopts span{font-size:13.5px;color:var(--muted);line-height:1.35}
+.aitone{display:flex;align-items:center;gap:8px;padding:8px 18px 0;font-size:14px;color:var(--muted)}
+.aitone select{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:38px}
+.aifoot{margin:0;padding:10px 18px 16px;font-size:13.5px;color:var(--muted)}
+.aifoot button{background:transparent;color:var(--blue);padding:0;min-height:0;font-size:13.5px;font-weight:600;text-decoration:underline}
+.aifoot.err{color:var(--red)}
+#aiOut{flex:1;overflow-y:auto;margin:0 14px;padding:14px 16px;background:var(--paper);border-radius:14px;
+  font-size:17px;line-height:1.6;white-space:pre-wrap;min-height:120px;max-height:52vh}
+#aiOut .ph{color:var(--muted)}
+#aiOut .err{color:var(--red)}
+#aiOut .err button{margin-top:10px;display:block}
+.airow{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+.airow button{padding:10px 12px}
+.airow button:disabled{opacity:.4}
+.airow .sp{flex:1}
+.mini.ai{color:#6a3db3;font-size:18px}
+@media(prefers-color-scheme:dark){.mini.ai{color:#b796f0}}
+details.code{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+details.code summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px}
+.coderow{display:flex;gap:8px;margin-top:8px}
+.coderow input{margin:0;flex:1;text-transform:uppercase}
+#codeMsg{margin:6px 0 0;font-size:13.5px;min-height:18px}
+#codeMsg.err{color:var(--red)}
 dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
   background:var(--paper);color:var(--ink);margin-bottom:16px}
 </style>
@@ -171,6 +211,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
   <h1>Transcribe<small id="sub">Speak · it types</small></h1>
   <div class="hchips">
   <button class="chip" id="romanBtn" aria-pressed="false" aria-label="Korean romanization" hidden>Aa</button>
+  <button class="chip ai" id="aiBtn" aria-label="AI tools"><span aria-hidden="true">✨</span><span class="lbl">AI</span></button>
   <button class="chip tr" id="trBtn" aria-pressed="false" aria-label="Translate"><span class="lbl">Translate</span><span class="ic" aria-hidden="true">文A</span></button>
   <button class="chip pro" id="proBtn" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>Pro</button>
   <button class="chip icon" id="clear" aria-label="Clear transcript"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
@@ -187,6 +228,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
     <div class="trbar">
       <span class="arrow" aria-hidden="true">→</span>
       <select id="trTo" aria-label="Translate to"></select>
+      <button class="mini ai" id="trAI" aria-label="Translate with AI" title="Translate with AI">✨</button>
       <button class="mini go" id="trGo" aria-label="Translate again">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
       <button class="mini" id="trSpeak" aria-label="Listen to translation">
@@ -274,9 +316,36 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
       <p class="fine">We’ll only use your email to tell you about Pro. Sign-ups are collected with Formspree.</p>
     </form>
   </div>
+  <details class="code" id="codeBox" hidden><summary>Have a Pro code?</summary>
+    <div class="coderow"><input id="proCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Pro code" aria-label="Pro code"><button type="button" class="go" id="codeGo">Apply</button></div>
+    <p id="codeMsg" aria-live="polite"></p>
+  </details>
   <div class="tip" id="tipRow" hidden>
     <p>Like the free app? Help keep it running.</p>
     <a id="tipLink" href="#" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+  </div>
+</dialog>
+<dialog id="aiDlg" aria-labelledby="aiTitle">
+  <div id="aiMenu">
+    <div class="aihead"><h2 id="aiTitle">✨ AI tools</h2><button class="x" id="aiClose" aria-label="Close">✕</button></div>
+    <div class="aiopts">
+      <button data-task="polish"><b>Polish</b><span>Fix grammar and punctuation, remove “um”s, add paragraphs</span></button>
+      <button data-task="summarize"><b>Summarize</b><span>The gist, key points and action items</span></button>
+      <button data-task="email"><b>Turn into an email</b><span>Subject line, greeting and clear paragraphs</span></button>
+      <button data-task="translate"><b>Translate with AI</b><span id="aiTrSub">Natural translation</span></button>
+    </div>
+    <label class="aitone">Tone
+      <select id="aiTone"><option value="natural">Natural</option><option value="casual">Casual</option><option value="polite">Polite</option><option value="business">Business</option></select>
+    </label>
+    <p class="aifoot" id="aiFoot"></p>
+  </div>
+  <div id="aiRes" hidden>
+    <div class="aihead"><h2 id="aiResTitle">Result</h2><button class="x" id="aiClose2" aria-label="Close">✕</button></div>
+    <div id="aiOut" aria-live="polite"></div>
+    <div class="airow">
+      <button id="aiBack">‹ Back</button><span class="sp"></span>
+      <button id="aiCopy">Copy</button><button id="aiAdd">Add below</button><button class="go" id="aiUse">Replace</button>
+    </div>
   </div>
 </dialog>
 <dialog id="confirm"><p>Clear the whole transcript?</p>
@@ -287,7 +356,8 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 // ===== Settings: paste your links here =====
 const CONFIG = {
   WAITLIST_URL: 'https://formspree.io/f/mnpvqrwo',   // Formspree form endpoint
-  TIP_URL: 'https://buymeacoffee.com/thejamesyox'   // tip page
+  TIP_URL: 'https://buymeacoffee.com/thejamesyox',  // tip page
+  AI_URL: ''   // your Cloudflare Worker, e.g. 'https://transcribe-api.yourname.workers.dev' (see voice_transcriber_ios/server)
 };
 // ===========================================
 const $ = id => document.getElementById(id);
@@ -785,6 +855,145 @@ $('trSpeak').onclick = () => {
   if (v) u.voice = v;
   speechSynthesis.speak(u);
 };
+
+// ----- AI tools (polish, summarize, email, AI translation) via the Transcribe server -----
+const AI_BASE = (CONFIG.AI_URL || '').replace(/\/+$/, '');
+const CODE_KEY = 'transcribe-pro-code', TONE_KEY = 'transcribe-ai-tone';
+const TASKS = { polish:'Polished', summarize:'Summary', email:'Email draft', translate:'AI translation' };
+let aiTask = '', aiResult = '', aiJob = 0, aiMe = null;
+const proCode = () => store.get(CODE_KEY);
+$('aiTone').value = store.get(TONE_KEY, 'natural');
+$('aiTone').onchange = () => store.set(TONE_KEY, $('aiTone').value);
+if (AI_BASE) $('codeBox').hidden = false;
+
+async function aiFetch(path, opts = {}){
+  const headers = { 'Accept': 'application/json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) };
+  const code = opts.code ?? proCode();
+  if (code) headers.Authorization = 'Bearer ' + code;
+  const r = await fetch(AI_BASE + path, { method: opts.body ? 'POST' : 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, j };
+}
+function aiFootRender(){
+  const f = $('aiFoot'); f.className = 'aifoot';
+  if (!AI_BASE){ f.innerHTML = 'AI tools are launching soon. <button type="button" id="aiWait">Join the waitlist</button>'; }
+  else if (!aiMe){ f.textContent = ''; return; }
+  else if (aiMe.pro){ f.textContent = '★ Pro active — longer notes and many more AI uses each day.'; return; }
+  else {
+    f.innerHTML = `${aiMe.remaining} of ${aiMe.freePerDay} free AI tries left today. <button type="button" id="aiWait">★ Get Pro</button>`;
+  }
+  const b = $('aiWait'); if (b) b.onclick = () => { $('aiDlg').close(); openPro(); };
+}
+async function aiRefreshMe(){
+  if (!AI_BASE) return aiFootRender();
+  try {
+    const r = await aiFetch('/v1/web/me');
+    if (r.status === 401 && proCode()){ store.set(CODE_KEY, ''); return aiRefreshMe(); }   // code no longer valid
+    aiMe = r.ok ? r.j : null;
+  } catch { aiMe = null; }
+  aiFootRender();
+}
+function aiMenuState(){
+  const empty = !ta.value.trim();
+  document.querySelectorAll('.aiopts button').forEach(b => b.disabled = empty);
+  $('aiTrSub').textContent = empty ? 'Record or type something first' : `Natural translation into ${tgtName(trTarget())} (choose the language under 文A)`;
+}
+function aiOpen(){
+  $('aiMenu').hidden = false; $('aiRes').hidden = true;
+  aiMenuState(); aiFootRender(); aiRefreshMe();
+  $('aiDlg').showModal();
+}
+function aiShowErr(msg, pro){
+  $('aiOut').innerHTML = '';
+  const s = document.createElement('div'); s.className = 'err'; s.textContent = msg;
+  if (pro){ const b = document.createElement('button'); b.className = 'go'; b.textContent = AI_BASE ? '★ Get Pro' : 'Join the waitlist'; b.onclick = () => { $('aiDlg').close(); openPro(); }; s.append(b); }
+  $('aiOut').append(s);
+}
+// Runs one AI task on the transcript. Returns the text, or throws an Error with .pro = true if Pro would help.
+async function aiRun(task){
+  if (!AI_BASE){ const e = new Error('AI tools are launching soon — join the waitlist to hear first.'); e.pro = true; throw e; }
+  let r;
+  try {
+    r = await aiFetch('/v1/web/ai', { body: { task, text: ta.value.trim(), source: lang.en, target: tgtName(trTarget()), tone: $('aiTone').value } });
+  } catch { throw new Error('Couldn’t reach the AI service — check your connection and try again.'); }
+  if (aiMe && typeof r.j.remaining === 'number') { aiMe.remaining = r.j.remaining; aiFootRender(); }
+  if (!r.ok){
+    const e = new Error(r.j.error || `The AI service isn’t available right now (error ${r.status}).`);
+    e.pro = ['free_limit','free_budget','too_long'].includes(r.j.code);
+    if (r.j.code === 'free_limit' && aiMe) { aiMe.remaining = 0; aiFootRender(); }
+    throw e;
+  }
+  return r.j.text + (r.j.truncated ? '\n\n…' : '');
+}
+async function aiStart(task){
+  aiTask = task; aiResult = '';
+  const job = ++aiJob;
+  $('aiMenu').hidden = true; $('aiRes').hidden = false;
+  $('aiResTitle').textContent = '✨ ' + TASKS[task] + (task === 'translate' ? ' · ' + tgtName(trTarget()) : '');
+  $('aiUse').textContent = task === 'translate' ? 'Use translation' : 'Replace';
+  for (const id of ['aiCopy','aiAdd','aiUse']) $(id).disabled = true;
+  $('aiOut').innerHTML = '<span class="ph">Working on it…</span>';
+  try {
+    const out = await aiRun(task);
+    if (job !== aiJob) return;
+    aiResult = out; $('aiOut').textContent = out;
+    $('aiOut').dir = task === 'translate' && RTL.test(trTarget()) ? 'rtl' : 'auto';
+    for (const id of ['aiCopy','aiAdd','aiUse']) $(id).disabled = false;
+  } catch (e) {
+    if (job === aiJob) aiShowErr(e.message, e.pro);
+  }
+}
+// Show an AI translation in the translation panel (so "Include when sending" uses it).
+function trUseAI(text){
+  $('tr').hidden = false; $('trBtn').setAttribute('aria-pressed', true); store.set(TR_OPEN, '1');
+  trBusy++; clearTimeout(trTimer); $('trGo').disabled = false;
+  trText = text; trFor = trKeyNow(); trSetOut(text); trButtons();
+}
+$('aiBtn').onclick = aiOpen;
+$('aiClose').onclick = $('aiClose2').onclick = () => { aiJob++; $('aiDlg').close(); };
+$('aiDlg').addEventListener('click', e => { if (e.target === $('aiDlg')) { aiJob++; $('aiDlg').close(); } });
+$('aiBack').onclick = () => { aiJob++; $('aiMenu').hidden = false; $('aiRes').hidden = true; aiMenuState(); };
+document.querySelectorAll('.aiopts button').forEach(b => b.onclick = () => aiStart(b.dataset.task));
+$('aiCopy').onclick = async () => { try { await navigator.clipboard.writeText(aiResult); toast('Copied'); } catch { toast('Couldn’t copy'); } };
+$('aiAdd').onclick = () => {
+  ta.value = ta.value.replace(/\s+$/, '') + '\n\n' + aiResult; refresh(); ta.scrollTop = ta.scrollHeight;
+  $('aiDlg').close(); toast('Added below');
+};
+$('aiUse').onclick = () => {
+  if (aiTask === 'translate'){ trUseAI(aiResult); $('aiDlg').close(); toast('Translation added'); return; }
+  ta.value = aiResult; refresh(); $('aiDlg').close();
+  toast('Replaced');
+};
+// translation panel ✨ button: AI translation straight into the panel
+$('trAI').onclick = async () => {
+  if (!ta.value.trim()) return;
+  trBusy++; clearTimeout(trTimer);
+  trShow('<span class="ph">✨ Translating with AI…</span>');
+  try { trUseAI(await aiRun('translate')); }
+  catch (e) {
+    trShow('<span class="err"></span>'); trOut.firstChild.textContent = e.message;
+    if (e.pro){ const b = document.createElement('button'); b.className = 'mini go'; b.textContent = AI_BASE ? '★ Get Pro' : 'Join the waitlist'; b.onclick = openPro; trOut.append(b); }
+    trText = ''; trFor = ''; trButtons();
+  }
+};
+// Pro code (give these to paying supporters; set them on the server with `wrangler secret put WEB_PRO_CODES`)
+$('codeGo').onclick = async () => {
+  const code = $('proCode').value.trim().toUpperCase(), msg = $('codeMsg');
+  msg.className = ''; if (!code) return;
+  msg.textContent = 'Checking…';
+  try {
+    const r = await aiFetch('/v1/web/me', { code });
+    if (r.ok && r.j.pro){ store.set(CODE_KEY, code); aiMe = r.j; msg.textContent = '★ Pro is on for this browser. Thank you!'; proMark(); }
+    else { msg.className = 'err'; msg.textContent = r.status === 401 ? 'That code isn’t valid.' : 'Couldn’t check the code right now.'; }
+  } catch { msg.className = 'err'; msg.textContent = 'Couldn’t check the code — check your connection.'; }
+};
+function proMark(){
+  const on = !!proCode();
+  $('proBtn').classList.toggle('on', on);
+  $('proBtn').lastChild.textContent = on ? 'Pro ✓' : 'Pro';
+  if (on){ $('proCode').value = proCode(); $('codeBox').open = true; }
+}
+proMark();
 
 renderRow();
 setLang(lang, false);
