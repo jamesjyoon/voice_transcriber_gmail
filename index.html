@@ -244,6 +244,52 @@ dialog button.danger{background:var(--red);color:#fff}dialog button.go{backgroun
 #mailPrev{max-height:34vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border-radius:12px;padding:12px;font-size:15px;line-height:1.5;margin-bottom:10px}
 #mailMsg{color:var(--red);font-size:14px;margin:0 0 10px}
 #mailMsg:empty{display:none}
+/* translated chat */
+#chatBar{display:flex;align-items:center;gap:8px;width:calc(100% - 28px);margin:2px 14px 6px;padding:6px 14px;min-height:44px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;text-align:start}
+#chatBar[hidden],#chat[hidden],#chatJoin[hidden],#chatMain[hidden],#chat [hidden]{display:none}
+#chatBar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatBar b{background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:0 9px;line-height:24px}
+#chatBar b[hidden]{display:none}
+#chatBar i{font-style:normal;font-weight:600;color:var(--blue)}
+#chat{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:5;background:var(--bg);display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.toast{z-index:6}
+#chat button,#chat select,#chat input{font:inherit}
+.chead{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.chead div{flex:1}
+.chead h2{margin:0;font-size:17px;line-height:1.25}
+.chead p{margin:0;font-size:13px;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chead button{border:0;background:transparent;color:var(--blue);font-size:15px;font-weight:600;min-height:44px;padding:0 8px;border-radius:10px;white-space:nowrap}
+.chead .bk{font-size:26px;min-width:40px;color:var(--ink)}
+#cEnd{color:var(--red)}
+#chatJoin{width:min(400px,100%);margin:auto;padding:24px 20px;overflow-y:auto}
+#chatJoin h2{margin:0 0 6px;font-size:24px;line-height:1.2}
+#chatJoin p{margin:0 0 18px;color:var(--muted);font-size:15px}
+#chatJoin label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}
+#chatJoin input,#chatJoin select{display:block;width:100%;font-size:16px;font-weight:400;margin-top:4px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+#chatJoin .go{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:600}
+#chatJoin .no{width:100%;min-height:44px;border:0;background:transparent;color:var(--muted)}
+#chatJoin .fine{margin:12px 0 0;font-size:13px}
+#chatMain{flex:1;display:flex;flex-direction:column;min-height:0}
+#cList{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+#cList .hint{margin:auto;text-align:center;color:var(--muted);font-size:15px;max-width:30ch}
+#cList .hint button{display:block;margin:14px auto 0;border:0;border-radius:12px;background:var(--blue);color:#fff;padding:10px 18px;min-height:46px;font-weight:600}
+.cm{max-width:84%;align-self:flex-start;background:var(--paper);border-radius:16px;padding:8px 14px 9px;overflow-wrap:anywhere}
+.cm.me{align-self:flex-end;background:#0047a0;color:#fff}
+.cm .who{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.cm .who button{border:0;background:transparent;color:inherit;min-width:36px;min-height:32px;padding:0;margin-inline-start:auto}
+.cm .who svg{width:18px;height:18px;display:block;margin:auto}
+.cm .tx{white-space:pre-wrap;font-size:17px;line-height:1.45}
+.cm .og{white-space:pre-wrap;font-size:14px;line-height:1.4;color:var(--muted);margin-top:3px}
+.cm.me .og{color:rgba(255,255,255,.8)}
+#cNote{margin:0;padding:0 16px;font-size:14px;color:var(--muted);text-align:center}
+#cNote.err{color:var(--red)}
+#cForm{display:flex;align-items:flex-end;gap:8px;padding:8px 10px 10px}
+#cIn{flex:1;font-size:17px;line-height:1.4;height:48px;max-height:140px;padding:11px 14px;border:1px solid var(--line);border-radius:22px;background:var(--paper)}
+#cForm button{flex:none;width:48px;height:48px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;padding:0}
+#cForm svg{width:22px;height:22px}
+#cMic{background:var(--red)}#cMic.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 35%,transparent)}
+#cSend{background:var(--blue)}#cSend:disabled,#cMic:disabled{opacity:.4}
 details.code{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
 details.code summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px}
 .coderow{display:flex;gap:8px;margin-top:8px}
@@ -268,6 +314,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 
 <div class="langs" id="langs" role="radiogroup" aria-label="Language"></div>
 
+<button id="chatBar" hidden><span id="cbTxt"></span><b id="cbN" hidden></b><i>Open</i></button>
 <div id="replyBar" hidden><button id="rpLabel" title="Show the email"></button><button id="rpExplain">Explain</button><button id="rpWrite">✨ Reply</button><button class="x" id="rpX" aria-label="Stop replying to this email">✕</button></div>
 <div class="sheet">
   <textarea id="text" autocapitalize="sentences" spellcheck="false"></textarea>
@@ -396,6 +443,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
       <button data-task="summarize"><b>Summarize</b><span>The gist, key points and action items</span></button>
       <button data-task="email"><b>Turn into an email</b><span>Subject line, greeting and clear paragraphs</span></button>
       <button data-task="reply"><b id="aiRpT">Reply to an email</b><span id="aiRpS">Paste an email you received, say your answer, get a finished reply</span></button>
+      <button data-task="chat"><b>Start a translated chat</b><span>Text someone a link; you each talk in your own language</span></button>
       <button data-task="translate"><b>Translate with AI</b><span id="aiTrSub">Natural translation</span></button>
     </div>
     <label class="aitone">Tone
@@ -412,6 +460,27 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
     </div>
   </div>
 </dialog>
+<section id="chat" hidden aria-label="Translated chat">
+  <form id="chatJoin">
+    <h2 id="cjT">Join the chat</h2>
+    <p id="cjP">Talk in your own language. Messages are translated for everyone automatically.</p>
+    <label>Your name<input id="cName" maxlength="30" autocomplete="given-name" required></label>
+    <label>Your language<select id="cLang"></select></label>
+    <button class="go" id="cjGo">Join</button>
+    <button type="button" class="no" id="cjNo">Not now</button>
+    <p class="fine">Anyone with the link can join. Messages go through our server and are translated by AI. They’re deleted when the chat ends, or 24 hours after the last message. <a href="privacy.html" style="color:var(--blue)">Privacy</a></p>
+  </form>
+  <div id="chatMain" hidden>
+    <div class="chead"><button class="bk" id="cBack" aria-label="Back to transcript">‹</button><div><h2>Chat</h2><p id="cWho"></p></div><button id="cInv">Invite</button><button id="cEnd">Leave</button></div>
+    <div id="cList" role="log" aria-live="polite"></div>
+    <p id="cNote" role="status"></p>
+    <form id="cForm">
+      <button type="button" id="cMic" aria-label="Speak a message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <textarea id="cIn" rows="1" maxlength="1000" placeholder="Message" aria-label="Message"></textarea>
+      <button id="cSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </form>
+  </div>
+</section>
 <dialog id="inDlg" aria-labelledby="inTitle">
   <div class="aihead"><h2 id="inTitle">Choose an email</h2><button class="x" id="inClose" aria-label="Close">✕</button></div>
   <form id="inForm"><input id="inQ" type="search" placeholder="Search your mail" aria-label="Search your mail" autocomplete="off" autocapitalize="off"><button type="submit" class="go">Search</button></form>
@@ -545,6 +614,7 @@ function setLang(l, user){
   if (!ko && document.body.classList.contains('show-roman')) $('romanBtn').click();
   document.querySelector('.lang[aria-checked=true]')?.scrollIntoView({ inline:'nearest', block:'nearest' });
   if (user && changed){
+    if (chatWS && chatWS.readyState === 1 && chatMe) chatWS.send(JSON.stringify({ t: 'join', key: ch.key, name: ch.name, lang: l.code }));   // tell the chat
     toast(l.name);
     if (want){ restarting = true; rec && rec.stop(); }   // restart listening in the new language
   }
@@ -602,8 +672,10 @@ function refresh(){
   if (typeof trSchedule === 'function') trSchedule();
 }
 ta.addEventListener('input', refresh);
+let chatOpen = false;   // while the chat screen is open, speech goes into its message box
 function append(text){
   text = text.trim(); if (!text) return;
+  if (chatOpen){ chatSpoken(text); return; }
   const v = ta.value;
   const needSpace = v && !/\s$/.test(v) && (lang.spaced || /[A-Za-z0-9.,!?]$/.test(v));
   ta.value = v + (needSpace ? ' ' : '') + text;
@@ -614,7 +686,9 @@ function append(text){
 // ----- feedback -----
 let tt;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1600); }
-function setStatus(msg, err){ statusEl.textContent = msg; statusEl.className = err ? 'err' : ''; }
+function setStatus(msg, err){
+  if (chatOpen) chatNote(msg, err);
+  statusEl.textContent = msg; statusEl.className = err ? 'err' : ''; }
 
 // ----- speech recognition -----
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -641,6 +715,7 @@ function build(){
       if (res.isFinal) append(res[0].transcript); else interim += res[0].transcript;
     }
     live.textContent = interim;
+    if (chatOpen && interim) chatNote(interim);
   };
   r.onerror = e => {
     const m = {
@@ -666,7 +741,8 @@ function build(){
   return r;
 }
 function ui(){
-  micBtn.classList.toggle('on', want);
+  micBtn.classList.toggle('on', want); $('cMic').classList.toggle('on', want);
+  $('cMic').setAttribute('aria-label', want ? 'Stop' : 'Speak a message');
   micBtn.setAttribute('aria-label', want ? 'Stop' : 'Start recording');
 }
 micBtn.onclick = () => {
@@ -1038,7 +1114,7 @@ function aiMenuState(){
   const locked = !isPro(), empty = !ta.value.trim() && !locked;
   document.querySelector('.aiopts').classList.toggle('locked', locked);
   $('aiTone').disabled = locked;
-  document.querySelectorAll('.aiopts button').forEach(b => b.disabled = empty && b.dataset.task !== 'reply');
+  document.querySelectorAll('.aiopts button').forEach(b => b.disabled = empty && !['reply','chat'].includes(b.dataset.task));
   $('aiRpT').textContent = replyCtx ? 'Write my reply' : 'Reply to an email';
   $('aiRpS').textContent = replyCtx ? 'Turns what you said into a finished reply' : 'Paste an email you received, say your answer, get a finished reply';
   $('aiTrSub').textContent = empty ? 'Record or type something first' : `Natural translation into ${tgtName(trTarget())} (choose the language under 文A)`;
@@ -1077,6 +1153,7 @@ async function aiRun(task){
 }
 async function aiStart(task){
   if (!isPro()){ $('aiDlg').close(); openPro(); return; }
+  if (task === 'chat'){ $('aiDlg').close(); chatNew(); return; }
   if (task === 'reply' && !replyCtx){ $('aiDlg').close(); rpOpen(); return; }
   aiTask = task; aiResult = '';
   const job = ++aiJob;
@@ -1314,6 +1391,207 @@ $('inOut').onclick = () => {
   }
 }
 
+// ----- translated chat: share a link, everyone reads in their own language -----
+// Keys are kept per room on this device, so reopening a link brings you back as yourself.
+const CH_KEY = 'transcribe-chats', CH_NAME = 'transcribe-chat-name';
+let ch = null, chatWS = null, chatMe = '', chatHost = false, chatPeople = [], chatMsgs = [], chatPending = [], chatUnread = 0, chatTry = 0, chatTimer = null, chatPing = null, chatPong = 0;
+const chAll = () => { try { return JSON.parse(store.get(CH_KEY)) || {}; } catch { return {}; } };
+const chSave = () => store.set(CH_KEY, JSON.stringify({ ...chAll(), cur: ch && ch.room, ...(ch ? { [ch.room]: ch } : {}) }));
+const langKey = c => c.startsWith('zh') ? c : c.split('-')[0];
+const newKey = () => crypto.randomUUID().replace(/-/g, '');
+const chatLink = () => location.origin + location.pathname + '#chat=' + ch.room;
+function chatNote(t, err){ $('cNote').textContent = t || ''; $('cNote').className = err ? 'err' : ''; }
+function micOff(){ if (want){ want = false; rec && rec.stop(); ui(); } }
+$('cLang').innerHTML = LANGS.map(l => `<option value="${l.code}">${l.name}${l.name === l.en ? '' : ' · ' + l.en}</option>`).join('');
+$('cMic').hidden = !SR;
+
+function chatShow(on){
+  if (on === chatOpen) return;
+  micOff(); if (live.textContent){ append(live.textContent); live.textContent = ''; }
+  chatOpen = on; $('chat').hidden = !on; chatNote('');
+  if (on && ch){ chatUnread = 0; chatBar(); chatFit(); $('cList').scrollTop = 1e9; }
+}
+function chatBar(){
+  $('chatBar').hidden = !ch || !ch.name;
+  if (!ch) return;
+  const others = chatPeople.filter(p => p.id !== chatMe).map(p => p.name);
+  $('cbTxt').textContent = '💬 ' + (others.length ? 'Chat with ' + others.join(', ') : 'Your chat');
+  $('cbN').hidden = !chatUnread; $('cbN').textContent = chatUnread; $('cbN').setAttribute('aria-label', chatUnread + ' new messages');
+}
+// Keep the message box above the iPhone keyboard
+function chatFit(){ const v = window.visualViewport; if (v && chatOpen){ $('chat').style.height = v.height + 'px'; $('chat').style.top = v.offsetTop + 'px'; } }
+if (window.visualViewport) for (const e of ['resize','scroll']) visualViewport.addEventListener(e, chatFit);
+
+function chatJoinForm(host){
+  $('chatJoin').hidden = false; $('chatMain').hidden = true;
+  $('cjT').textContent = host ? 'Start a translated chat' : 'Join the chat';
+  $('cjP').textContent = host ? 'You’ll get a link to text to someone. They open it in any browser, with no app or account, and each of you talks in your own language.' : 'Talk in your own language. Messages are translated for everyone automatically.';
+  $('cjGo').textContent = host ? 'Create chat' : 'Join';
+  $('cName').value = store.get(CH_NAME); $('cLang').value = lang.code;
+  chatShow(true);
+}
+function chatNew(){
+  if (ch && ch.name) return chatShow(true);   // one chat at a time
+  ch = null; chatJoinForm(true);
+}
+$('chatJoin').onsubmit = async ev => {
+  ev.preventDefault();
+  const name = $('cName').value.trim(); if (!name) return;
+  store.set(CH_NAME, name); setLang(byCode($('cLang').value), true);
+  if (!ch){
+    $('cjGo').disabled = true; chatJoinErr('');
+    try {
+      const r = await aiFetch('/v1/web/chat', { body: {} });
+      if (!r.ok){ chatJoinErr(r.j.error || 'Couldn’t start a chat. Please try again.'); return; }
+      ch = { room: r.j.room, key: r.j.key };
+    } catch { chatJoinErr('Couldn’t start a chat — check your connection.'); return; }
+    finally { $('cjGo').disabled = false; }
+  }
+  ch.name = name; chSave(); chatEnter();
+};
+function chatJoinErr(t){ let e = $('cjErr'); if (!e){ e = document.createElement('p'); e.id = 'cjErr'; e.setAttribute('role', 'alert'); e.style.color = 'var(--red)'; $('cjGo').before(e); } e.textContent = t; e.hidden = !t; }
+$('cjNo').onclick = () => { ch = null; chatShow(false); };
+
+function chatEnter(){
+  chatMsgs = []; chatPending = []; chatPeople = []; chatMe = '';
+  $('chatJoin').hidden = true; $('chatMain').hidden = false;
+  chatRender(); chatBar(); chatConnect();
+}
+function chatConnect(){
+  clearTimeout(chatTimer); clearInterval(chatPing);
+  if (chatWS){ chatWS.onclose = chatWS.onmessage = null; chatWS.close(); }
+  if (!ch) return;
+  const ws = chatWS = new WebSocket(AI_BASE.replace(/^http/, 'ws') + '/v1/web/chat/' + ch.room);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ t: 'join', key: ch.key, name: ch.name, lang: lang.code }));
+    chatPong = Date.now();
+    chatPing = setInterval(() => { if (Date.now() - chatPong > 45000) return ws.close(), chatLost(); try { ws.send('ping'); } catch {} }, 20000);
+  };
+  ws.onmessage = e => { chatPong = Date.now(); if (e.data !== 'pong') chatGot(JSON.parse(e.data)); };
+  ws.onclose = chatLost;
+}
+function chatLost(){
+  if (chatWS) chatWS.onclose = null;
+  chatWS = null; clearInterval(chatPing); if (!ch) return;
+  if (chatOpen) chatNote('Reconnecting…');
+  clearTimeout(chatTimer); chatTimer = setTimeout(chatConnect, Math.min(15000, 800 * 2 ** chatTry++));
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ch && ch.name && (!chatWS || Date.now() - chatPong > 25000)){ chatTry = 0; chatConnect(); } });
+function chatGot(m){
+  if (m.t === 'gone' || m.t === 'full'){
+    if (m.t === 'gone'){ const all = chAll(); delete all[ch.room]; delete all.cur; store.set(CH_KEY, JSON.stringify(all)); }
+    chatLeave(m.t === 'gone' ? 'This chat has ended' : 'This chat is full'); return;
+  }
+  if (m.t === 'welcome'){
+    chatTry = 0; chatNote('');
+    chatMe = m.me; chatHost = m.host; chatPeople = m.people;
+    const seen = ch.seen || 0; chatMsgs = m.msgs;
+    if (!chatOpen) chatUnread = chatMsgs.filter(x => x.n > seen && x.from !== chatMe).length;
+    $('cEnd').textContent = chatHost ? 'End' : 'Leave'; delete $('cEnd').dataset.sure;
+    for (const p of chatPending) chatWS.send(JSON.stringify({ t: 'say', cid: p.cid, text: p.text }));
+  }
+  if (m.t === 'people') chatPeople = m.people;
+  if (m.t === 'msg'){
+    if (m.msg.from === chatMe) chatPending = chatPending.filter(p => p.cid !== m.cid);
+    if (!chatMsgs.some(x => x.id === m.msg.id)){
+      chatMsgs.push(m.msg);
+      if (m.msg.from !== chatMe){ if (!chatOpen) chatUnread++; if (navigator.vibrate) try { navigator.vibrate(60); } catch {} }
+    }
+  }
+  if (m.t === 'tr'){ const x = chatMsgs.find(x => x.id === m.id); if (x) m.text ? x.tr[m.lang] = m.text : (x.err ||= {})[m.lang] = m.error; }
+  if (m.t === 'error'){
+    const p = chatPending.find(p => p.cid === m.cid); chatPending = chatPending.filter(q => q !== p);
+    if (p && !$('cIn').value){ $('cIn').value = p.text; chatSize(); }
+    chatNote(m.error, true);
+  }
+  if (chatOpen && chatMsgs.length){ const n = chatMsgs[chatMsgs.length - 1].n; if (n !== ch.seen){ ch.seen = n; chSave(); } }
+  chatRender(); chatBar();
+}
+function chatRender(){
+  const list = $('cList'), atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 80, mine = langKey(lang.code);
+  const others = chatPeople.filter(p => p.id !== chatMe), el = (c, t) => { const e = document.createElement('div'); e.className = c; if (t !== undefined){ e.textContent = t; e.dir = 'auto'; } return e; };
+  $('cWho').textContent = others.length ? others.map(p => p.name + ' · ' + short(byCode(p.lang) || { name: p.lang })).join(', ') : 'Waiting for someone to join';
+  const items = chatMsgs.map(m => {
+    const me = m.from === chatMe, b = el('cm' + (me ? ' me' : '')), tr = m.tr[mine], same = langKey(m.lang) === mine;
+    if (me) return b.append(el('tx', m.text)), b;
+    const who = el('who'), nm = document.createElement('span'); nm.textContent = m.name; nm.dir = 'auto'; who.append(nm);
+    if (window.speechSynthesis){
+      const s = document.createElement('button'); s.type = 'button'; s.setAttribute('aria-label', 'Listen');
+      s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>';
+      s.onclick = () => { micOff(); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(tr || m.text); u.lang = tr ? lang.code : m.lang; speechSynthesis.speak(u); };
+      who.append(s);
+    }
+    b.append(who, el('tx', tr || m.text));
+    if (tr) b.append(el('og', m.text));
+    else if (!same){ const e = m.err && m.err[mine]; b.append(el('og', e === 'limit' ? 'Not translated: today’s translation limit is used up.' : e ? 'Couldn’t translate this one.' : 'Translating…')); }
+    return b;
+  });
+  for (const p of chatPending){ const b = el('cm me'); b.append(el('tx', p.text), el('og', 'Sending…')); items.push(b); }
+  if (!items.length){
+    const h = el('hint', others.length ? 'Say hello. Tap the mic and talk, then tap send.' : chatHost ? 'Your chat is ready. Text the link to someone to bring them in.' : 'You’re in. Say hello.');
+    if (!others.length && chatHost){ const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Text the link'; b.onclick = chatInvite; h.append(b); }
+    items.push(h);
+  }
+  list.replaceChildren(...items); if (atEnd) list.scrollTop = 1e9;
+}
+async function chatInvite(){
+  const text = `Chat with ${ch.name} in your own language. Messages are translated automatically: ${chatLink()}`;
+  if (navigator.share){ try { await navigator.share({ text }); } catch {} return; }
+  try { await navigator.clipboard.writeText(text); toast('Invitation copied'); } catch { chatNote(chatLink()); }
+}
+$('cInv').onclick = chatInvite;
+function chatSize(){ const i = $('cIn'); i.style.height = '48px'; i.style.height = Math.min(140, Math.max(48, i.scrollHeight + 2)) + 'px'; $('cSend').disabled = !i.value.trim(); i.dir = 'auto'; }
+function chatSpoken(t){ const i = $('cIn'), v = i.value; i.value = (v + (v && !/\s$/.test(v) && lang.spaced !== false ? ' ' : '') + t).slice(0, 1000); chatNote(''); chatSize(); i.scrollTop = 1e9; }
+$('cIn').oninput = chatSize;
+$('cIn').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && matchMedia('(pointer:fine)').matches){ e.preventDefault(); $('cForm').requestSubmit(); } };
+$('cForm').onsubmit = ev => {
+  ev.preventDefault();
+  if (want && live.textContent){ chatSpoken(live.textContent); live.textContent = ''; if (rec) rec.onresult = null; }   // don't lose words still being recognized
+  micOff();
+  const text = $('cIn').value.trim(); if (!text) return;
+  const p = { cid: crypto.randomUUID(), text }; chatPending.push(p);
+  $('cIn').value = ''; chatSize(); chatNote('');
+  if (chatWS && chatWS.readyState === 1 && chatMe) chatWS.send(JSON.stringify({ t: 'say', ...p }));   // otherwise sent on reconnect
+  chatRender(); $('cList').scrollTop = 1e9;
+};
+$('cMic').onclick = () => { speechSynthesis?.cancel?.(); micBtn.onclick(); };
+$('cBack').onclick = () => chatShow(false);
+$('chatBar').onclick = () => chatShow(true);
+$('cEnd').onclick = () => {
+  const b = $('cEnd');
+  if (!b.dataset.sure){
+    b.dataset.sure = '1'; b.textContent = 'Tap again';
+    chatNote(chatHost ? 'This ends the chat for everyone and deletes the messages.' : 'You can come back with the same link.');
+    setTimeout(() => { if (b.dataset.sure){ delete b.dataset.sure; b.textContent = chatHost ? 'End' : 'Leave'; chatNote(''); } }, 5000);
+    return;
+  }
+  delete b.dataset.sure;
+  if (chatHost){
+    if (chatWS && chatWS.readyState === 1) chatWS.send('{"t":"end"}'); else chatNote('You’re offline. Try again when connected.', true);
+  } else { const all = chAll(); delete all.cur; store.set(CH_KEY, JSON.stringify(all)); chatLeave('You left the chat'); }
+};
+function chatLeave(why){
+  chatShow(false); ch = null; clearTimeout(chatTimer); clearInterval(chatPing);
+  if (chatWS){ chatWS.onclose = chatWS.onmessage = null; chatWS.close(); chatWS = null; }
+  chatMsgs = []; chatPeople = []; chatPending = []; chatUnread = 0; chatHost = false; $('cIn').value = ''; chatSize(); chatBar(); toast(why);
+}
+// Opened from an invitation link, or coming back to a chat you're in
+function chatStart(){
+  if (!AI_BASE) return;
+  const id = (location.hash.match(/^#chat=([\w-]{22})$/) || [])[1], all = chAll();
+  if (id) history.replaceState(null, '', location.pathname + location.search);
+  const room = id || all.cur; if (!room) return;
+  ch = all[room] || { room, key: newKey() };
+  if (ch.name){ chSave(); chatEnter(); if (id) chatShow(true); }
+  else {
+    if (!store.get(LANG_KEY) || !store.get(CH_NAME)){   // a first-time guest: start from the phone's language
+      const n = navigator.language || '', l = byCode(n) || LANGS.find(l => l.code.split('-')[0] === n.split('-')[0]); if (l) setLang(l, false);
+    }
+    chatJoinForm(false);
+  }
+}
+window.addEventListener('hashchange', () => { if (/^#chat=/.test(location.hash)){ if (ch) chatShow(false); chatStart(); } });
+
 // translation panel ✨ button: AI translation straight into the panel
 $('trAI').onclick = async () => {
   if (!isPro()) return openPro();
@@ -1377,6 +1655,7 @@ setLang(lang, false);
 $('trTo').value = trDefault();
 if (store.get(TR_OPEN) === '1') trOpen(true);
 refresh();
+chatStart();
 }
 </script>
 </body>
