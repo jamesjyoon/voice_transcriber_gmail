@@ -20,7 +20,7 @@ Tap a tab to switch, or **All** to search the full list — languages you pick a
 - **Text** — opens Messages with the transcript filled in
 - **Translate** — shows a live translation into 33 languages under the transcript (updates as you speak); listen to it, copy it, or open it in Google Translate. "Include when sending" adds the translation to Gmail, Text and Share. Translations come from the free MyMemory service (about 5,000 characters a day per device); the text is sent to MyMemory to translate it.
 - **✨ AI tools** — *Polish* (fix grammar, punctuation and filler words), *Summarize* (gist, key points, action items), *Turn into an email*, and *Translate with AI* (also the ✨ button in the translation panel), with a tone choice. Replace the transcript, add the result below it, or copy it. AI tools are for **Pro** subscribers: they unlock them with a Pro code.
-- **↩ Reply to an email** (Pro) — paste an email you received; *Explain* tells you what it says in your language; say your answer and *✨ Reply* writes a finished reply in the email's language, then opens Gmail with the address and "Re: subject" filled in. The app never reads your mailbox. Gmail links start a new message, so to stay in the same thread use Copy and paste it into Gmail's own Reply.
+- **↩ Reply to an email** (Pro) — paste an email you received; *Explain* tells you what it says in your language; say your answer and *✨ Reply* writes a finished reply in the email's language, then opens Gmail with the address and "Re: subject" filled in. Pasted emails open as a new Gmail message; with Gmail connected (below), you pick the email from your inbox and the reply is sent in the same conversation.
 - **Share** — share sheet (KakaoTalk, WhatsApp, Notes…)
 - Editable transcript, saved on the device
 - Korean romanization toggle (letter-by-letter Revised Romanization)
@@ -50,6 +50,17 @@ The ✨ AI features run on the same Cloudflare Worker as the iPhone app (`server
 2. Paste the Worker address into `CONFIG.AI_URL` in `index.html`, e.g. `AI_URL: 'https://transcribe-api.yourname.workers.dev'`, and push.
 
 **Pro only.** The AI tools work only with a valid Pro code; everyone else sees them locked (🔒 Pro), and tapping one opens the Pro screen. If you later want visitors to get a taste, set `WEB_FREE_PER_DAY` in `wrangler.toml` to e.g. `"3"` free tries a day (capped overall by `WEB_FREE_DAILY_CHARS`).
+
+**Connect Gmail (optional):** lets Pro users pick an email from their inbox and send the reply in the same conversation. The page talks to Google directly; no server changes are needed.
+
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project, then enable the **Gmail API** under *APIs & Services › Library*.
+2. Under *Google Auth Platform*, choose **External**, fill in the app name and your email, and keep the publishing status on **Testing**. Under *Audience › Test users*, add each Gmail address that may use it (up to 100).
+3. Under *Data Access*, add the scopes `gmail.readonly` and `gmail.send`.
+4. Under *Clients*, create an OAuth client of type **Web application**. Authorized redirect URI, exactly: `https://jamesjyoon.github.io/voice_transcriber_gmail/`
+5. Copy the client ID (ends in `.apps.googleusercontent.com`; it isn't secret) into `CONFIG.GOOGLE_CLIENT_ID` in `index.html` and push.
+6. Open the app once with `#gmail` at the end of the address on each device that should have it. Other visitors keep the paste box. In Testing, Google shows an "unverified app" warning: tap *Continue*.
+
+To open it to everyone, submit the app for Google's verification. Reading mail is a "restricted" permission, so Google also requires a yearly third-party security assessment, usually paid. Once approved, set `GMAIL_PUBLIC: true`.
 
 **Selling Pro (automatic Stripe checkout):** the Pro screen shows "★ $29.99 / year" and "$4.99 / month" buttons (prices in `CONFIG.PRICES`). They open Stripe's secure checkout. After paying, the visitor comes straight back with Pro turned on, and is shown their Pro code to use on other devices. "Manage subscription" opens Stripe's page to cancel or change card. When a subscription ends, Pro switches off within about 6 hours. Setup is in the voice_transcriber_ios README ("Sell Pro on the website with Stripe").
 

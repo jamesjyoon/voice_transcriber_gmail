@@ -224,6 +224,26 @@ dialog button.danger{background:var(--red);color:#fff}dialog button.go{backgroun
 #rpDlg textarea{display:block;height:180px;font-size:16px;line-height:1.5;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 #rpDlg input{margin-bottom:10px}
 #rpDlg #rpMsg{color:var(--red);min-height:20px;margin:0 0 6px}
+#replyBar #rpLabel{flex:1;overflow:hidden;text-overflow:ellipsis;text-align:start;color:var(--ink);font-weight:500;padding:0}
+#inDlg,#rvDlg{width:min(460px,94vw);height:min(660px,86vh);padding:0;display:none;flex-direction:column}
+#inDlg[open],#rvDlg[open]{display:flex}
+#inDlg h2,#rvDlg h2{margin:0;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+#inForm{display:flex;gap:8px;padding:4px 14px 8px}
+#inForm[hidden]{display:none}
+#inForm input{margin:0;flex:1}
+#inList{flex:1;overflow-y:auto;padding:0 8px}
+.msg{display:block;width:100%;text-align:start;background:transparent;border-radius:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.msg:hover,.msg:active{background:var(--paper)}
+.msg span{display:flex;gap:8px;font-size:14px;color:var(--muted)}
+.msg span i{flex:1;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.msg b{display:block;font-weight:400;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg small{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg.new i,.msg.new b{font-weight:700}
+#inList .err{color:var(--red)}
+#rvText{flex:1;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 18px;font-size:16px}
+#mailPrev{max-height:34vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border-radius:12px;padding:12px;font-size:15px;line-height:1.5;margin-bottom:10px}
+#mailMsg{color:var(--red);font-size:14px;margin:0 0 10px}
+#mailMsg:empty{display:none}
 details.code{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
 details.code summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px}
 .coderow{display:flex;gap:8px;margin-top:8px}
@@ -248,7 +268,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 
 <div class="langs" id="langs" role="radiogroup" aria-label="Language"></div>
 
-<div id="replyBar" hidden><span id="rpLabel"></span><button id="rpExplain">Explain</button><button id="rpWrite">✨ Reply</button><button class="x" id="rpX" aria-label="Stop replying to this email">✕</button></div>
+<div id="replyBar" hidden><button id="rpLabel" title="Show the email"></button><button id="rpExplain">Explain</button><button id="rpWrite">✨ Reply</button><button class="x" id="rpX" aria-label="Stop replying to this email">✕</button></div>
 <div class="sheet">
   <textarea id="text" autocapitalize="sentences" spellcheck="false"></textarea>
   <div id="live" aria-live="polite"></div>
@@ -303,9 +323,10 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 
 <div class="toast" id="toast"></div>
 <dialog id="mailDlg"><form id="mailForm">
-  <p style="margin-bottom:10px"><b>Send with Gmail</b><br><small style="color:var(--muted)">Recipient is optional — you can add it in Gmail.</small></p>
+  <p style="margin-bottom:10px"><b>Send with Gmail</b><br><small id="mailSub" style="color:var(--muted)">Recipient is optional — you can add it in Gmail.</small></p>
   <input id="mailTo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="name@gmail.com">
-  <div class="row"><button type="button" id="mNo">Cancel</button><button type="submit" class="go">Open Gmail</button></div>
+  <div id="mailPrev" hidden></div><p id="mailMsg" aria-live="polite"></p>
+  <div class="row"><button type="button" id="mNo">Cancel</button><button type="submit" class="go" id="mGo">Open Gmail</button></div>
 </form></dialog>
 <dialog id="langDlg">
   <div class="top"><input id="langSearch" type="search" placeholder="Search languages" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="lClose" style="background:transparent">Done</button></div>
@@ -391,6 +412,17 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
     </div>
   </div>
 </dialog>
+<dialog id="inDlg" aria-labelledby="inTitle">
+  <div class="aihead"><h2 id="inTitle">Choose an email</h2><button class="x" id="inClose" aria-label="Close">✕</button></div>
+  <form id="inForm"><input id="inQ" type="search" placeholder="Search your mail" aria-label="Search your mail" autocomplete="off" autocapitalize="off"><button type="submit" class="go">Search</button></form>
+  <div id="inList" aria-live="polite"></div>
+  <div class="airow"><button id="inOut">Disconnect Gmail</button><span class="sp"></span><button id="inPaste">Paste instead</button></div>
+</dialog>
+<dialog id="rvDlg" aria-labelledby="rvTitle">
+  <div class="aihead"><h2 id="rvTitle"></h2><button class="x" id="rvClose" aria-label="Close">✕</button></div>
+  <div id="rvText"></div>
+  <div class="airow"><button id="rvExplain">Explain</button><button class="go" id="rvOk">Say my answer</button></div>
+</dialog>
 <dialog id="rpDlg" aria-labelledby="rpTitle"><form id="rpForm">
   <h2 id="rpTitle">Reply to an email</h2>
   <p>In Gmail, copy the email you received, then paste it here.</p>
@@ -411,6 +443,8 @@ const CONFIG = {
   TIP_URL: 'https://buymeacoffee.com/thejamesyox',  // tip page
   CHECKOUT: true,       // sell Pro with Stripe checkout through your server (needs AI_URL and Stripe set up on the server)
   PRICES: { monthly: '$4.99 / month', yearly: '$29.99 / year', yearlyNote: 'save 50%' },
+  GOOGLE_CLIENT_ID: '',   // Google OAuth client ID: lets Pro users pick an email from their Gmail (see README)
+  GMAIL_PUBLIC: false,    // false = only browsers that opened the app once with #gmail at the end see it. Set true after Google's review.
   AI_URL: ''   // your Cloudflare Worker, e.g. 'https://transcribe-api.yourname.workers.dev' (see voice_transcriber_ios/server)
 };
 // ===========================================
@@ -687,11 +721,13 @@ function openGmail(to){
 }
 $('gmail').onclick = () => {
   $('mailTo').value = replyCtx ? replyCtx.to : store.get(MAIL_KEY);
+  mailMode();
   const d = $('mailDlg'); if (d.showModal) d.showModal(); else openGmail('');
 };
 $('mNo').onclick = () => $('mailDlg').close();
 $('mailForm').onsubmit = ev => {
   ev.preventDefault();
+  if (inThread()) return gmSend();
   const to = $('mailTo').value.trim();
   if (!replyCtx) store.set(MAIL_KEY, to);
   $('mailDlg').close(); countSend(); openGmail(to);
@@ -1046,7 +1082,7 @@ async function aiStart(task){
   const job = ++aiJob;
   $('aiMenu').hidden = true; $('aiRes').hidden = false;
   $('aiResTitle').textContent = '✨ ' + TASKS[task] + (task === 'translate' ? ' · ' + tgtName(trTarget()) : '');
-  $('aiUse').textContent = task === 'translate' ? 'Use translation' : task === 'reply' ? 'Use in Gmail' : 'Replace';
+  $('aiUse').textContent = task === 'translate' ? 'Use translation' : task === 'reply' ? (inThread() ? 'Use this reply' : 'Use in Gmail') : 'Replace';
   $('aiUse').hidden = $('aiAdd').hidden = task === 'explain';
   $('aiAdd').hidden ||= task === 'reply';
   for (const id of ['aiCopy','aiAdd','aiUse']) $(id).disabled = true;
@@ -1085,6 +1121,7 @@ $('aiUse').onclick = () => {
 };
 
 // ----- replying to a received email (pasted in; kept on this device until ✕) -----
+const RP_HINT = 'Tap the mic, say what you want to answer, then tap ✨ Reply.';
 function rpBar(){
   $('replyBar').hidden = !replyCtx;
   if (replyCtx) $('rpLabel').textContent = '↩ ' + (replyCtx.subject || replyCtx.to || replyCtx.raw.trim().split('\n')[0]);
@@ -1096,7 +1133,8 @@ function rpParse(raw){
   const sub = head.match(/^[ \t>*]*(?:Subject|제목|Asunto|Objet|Assunto|Betreff|Oggetto|件名|主题|主旨)[ \t*]*[:：][ \t*]*(.+)$/im);
   return { to: ((from && from[1].match(addr)) || [''])[0], subject: sub ? sub[1].trim() : '' };
 }
-function rpOpen(){
+function rpOpen(paste){
+  if (gmOn && !paste) return gmInbox();
   $('rpForm').reset(); $('rpMsg').textContent = '';
   $('rpDlg').showModal();
 }
@@ -1112,13 +1150,170 @@ $('rpForm').onsubmit = ev => {
   if (!raw){ $('rpMsg').textContent = 'Paste the email first.'; $('rpIn').focus(); return; }
   rpSet({ raw, to: $('rpTo').value.trim(), subject: $('rpSub').value.trim() });
   $('rpDlg').close();
-  setStatus('Tap the mic, say what you want to answer, then tap ✨ Reply.');
+  setStatus(RP_HINT);
 };
 $('rpX').onclick = () => { rpSet(null); setStatus(''); };
 const rpRun = task => { if (isPro()){ aiMenuState(); $('aiDlg').showModal(); } aiStart(task); };
 $('rpExplain').onclick = () => rpRun('explain');
 $('rpWrite').onclick = () => rpRun('reply');
+$('rpLabel').onclick = () => { $('rvTitle').textContent = replyCtx.subject || 'Email'; $('rvText').textContent = replyCtx.raw; $('rvText').dir = 'auto'; $('rvDlg').showModal(); $('rvText').scrollTop = 0; };
+$('rvClose').onclick = $('rvOk').onclick = () => $('rvDlg').close();
+$('rvExplain').onclick = () => { $('rvDlg').close(); rpRun('explain'); };
 rpBar();
+
+// ----- Gmail connection: read the inbox and reply in the same conversation -----
+// Talks to Google directly from this browser. The access token lasts an hour and is forgotten when the tab closes.
+const GM_API = 'https://gmail.googleapis.com/gmail/v1/users/me', GM_SCOPE = 'https://www.googleapis.com/auth/gmail.';
+if (location.hash === '#gmail') store.set('transcribe-gmail-on', '1');
+const gmOn = !!CONFIG.GOOGLE_CLIENT_ID && (CONFIG.GMAIL_PUBLIC || store.get('transcribe-gmail-on') === '1');
+const ses = {
+  get(k){ try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } },
+  set(k, v){ try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const gmToken = () => { const t = ses.get('gm-token'); return t && t.exp > Date.now() ? t : null; };
+function gmSignIn(then){
+  const state = crypto.randomUUID();
+  ses.set('gm-state', { state, then });
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: CONFIG.GOOGLE_CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/index\.html$/, ''),
+    response_type: 'token', scope: GM_SCOPE + 'readonly ' + GM_SCOPE + 'send', state, include_granted_scopes: 'false'
+  });
+}
+async function gm(path, opts = {}){
+  const t = gmToken(); if (!t){ const e = new Error('signin'); e.signin = true; throw e; }
+  let r;
+  try {
+    r = await fetch(GM_API + path, { method: opts.body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + t.token, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }, body: opts.body && JSON.stringify(opts.body) });
+  } catch { throw new Error('Couldn’t reach Gmail — check your connection.'); }
+  if (r.status === 401){ ses.set('gm-token', null); const e = new Error('signin'); e.signin = true; throw e; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('Gmail: ' + ((j.error && j.error.message) || 'error ' + r.status));
+  return j;
+}
+const gmHead = (m, n) => ((m.payload.headers || []).find(h => h.name.toLowerCase() === n) || {}).value || '';
+const gmAddr = v => (v.match(/<([^<>\s]+@[^<>\s]+)>/) || v.match(/([^\s<>,;"]+@[^\s<>,;"]+)/) || ['', ''])[1];
+function gmNote(text, err){ const d = document.createElement('div'); d.className = err ? 'none err' : 'none'; d.textContent = text; $('inList').replaceChildren(d); return d; }
+let gmJob = 0;
+function gmInbox(){ $('inQ').value = ''; $('inDlg').showModal(); gmList(); }
+function gmFail(e){
+  if (!e.signin) return gmNote(e.message, true);
+  const d = gmNote('Connect your Gmail to pick an email here. It lists your recent emails, opens the one you pick, and sends only when you tap Send.');
+  const b = document.createElement('button'); b.className = 'go'; b.textContent = 'Connect Gmail'; b.style.cssText = 'display:block;margin:16px auto 0';
+  b.onclick = () => gmSignIn('inbox'); d.append(b);
+}
+async function gmList(){
+  const job = ++gmJob, q = $('inQ').value.trim();
+  $('inForm').hidden = $('inOut').hidden = !gmToken();
+  gmNote('Loading…');
+  try {
+    const list = await gm('/messages?' + new URLSearchParams({ maxResults: '20', q: q || 'in:inbox' }));
+    const ms = await Promise.all((list.messages || []).map(m => gm(`/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`)));
+    if (job !== gmJob) return;
+    if (!ms.length) return gmNote('No emails found.');
+    $('inList').replaceChildren(...ms.map(m => {
+      const b = document.createElement('button'), top = document.createElement('span'), from = document.createElement('i'), when = document.createElement('time'), sub = document.createElement('b'), sn = document.createElement('small');
+      b.type = 'button'; b.className = 'msg' + ((m.labelIds || []).includes('UNREAD') ? ' new' : '');
+      from.textContent = gmHead(m, 'from').replace(/\s*<[^>]*>\s*$/, '').replace(/^"|"$/g, '') || gmHead(m, 'from');
+      const d = new Date(+m.internalDate);
+      when.textContent = d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) : d.toLocaleDateString([], { month:'short', day:'numeric' });
+      sub.textContent = gmHead(m, 'subject') || '(no subject)'; sn.textContent = decodeEntities(m.snippet || '');
+      top.append(from, when); b.append(top, sub, sn); b.onclick = () => gmPick(m.id); return b;
+    }));
+  } catch (e) { if (job === gmJob) { $('inForm').hidden = $('inOut').hidden = !gmToken(); gmFail(e); } }
+}
+function gmText(payload){
+  const find = (p, type) => {
+    if (p.mimeType === type && p.body && p.body.data && !p.filename){
+      const by = Uint8Array.from(atob(p.body.data.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      try { return new TextDecoder('utf-8', { fatal: true }).decode(by); } catch {}
+      const cs = ((p.headers || []).map(h => /content-type/i.test(h.name) && h.value.match(/charset="?([^";\s]+)/i)).find(Boolean) || [])[1];
+      try { return new TextDecoder(cs || 'windows-1252').decode(by); } catch { return new TextDecoder().decode(by); }
+    }
+    for (const c of p.parts || []){ const t = find(c, type); if (t) return t; }
+    return '';
+  };
+  const plain = find(payload, 'text/plain'); if (plain.trim()) return plain;
+  const doc = new DOMParser().parseFromString(find(payload, 'text/html'), 'text/html');   // parsed only, never shown as HTML
+  doc.querySelectorAll('script,style,title').forEach(n => n.remove());
+  doc.querySelectorAll('br,p,div,tr,li,h1,h2,h3').forEach(n => n.append('\n'));
+  doc.querySelectorAll('br').forEach(n => n.replaceWith('\n'));
+  return doc.body.textContent;
+}
+async function gmPick(id){
+  const job = ++gmJob; gmNote('Opening…');
+  try {
+    const m = await gm(`/messages/${encodeURIComponent(id)}?format=full`);
+    if (job !== gmJob) return;
+    const text = gmText(m.payload).replace(/\r/g, '').replace(/[ \t\u00a0]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 14000);
+    rpSet({
+      raw: `From: ${gmHead(m, 'from')}\nDate: ${gmHead(m, 'date')}\nSubject: ${gmHead(m, 'subject')}\n\n${text}`,
+      to: gmAddr(gmHead(m, 'reply-to')) || gmAddr(gmHead(m, 'from')), subject: gmHead(m, 'subject'),
+      thread: m.threadId, msgId: gmHead(m, 'message-id'), refs: gmHead(m, 'references')
+    });
+    $('inDlg').close(); setStatus(RP_HINT); $('rpLabel').onclick();
+  } catch (e) { if (job === gmJob) gmFail(e); }
+}
+// Sending inside the conversation
+function inThread(){ return !!(gmOn && replyCtx && replyCtx.thread); }
+function mailMode(){
+  const on = inThread(), holes = /\[[^\]\n]+\]/.test(ta.value);
+  $('mailPrev').hidden = !on; $('mailPrev').textContent = on ? body() : ''; $('mailPrev').dir = 'auto';
+  $('mailSub').textContent = on ? 'Goes into the same conversation, from your Gmail.' : 'Recipient is optional — you can add it in Gmail.';
+  $('mGo').textContent = on ? 'Send reply' : 'Open Gmail'; $('mGo').disabled = false;
+  $('mailMsg').textContent = on && holes ? 'This still has [brackets] to fill in. Tap Cancel to edit it.' : '';
+}
+function gmMime(to, su, text, ctx){
+  const b64 = str => btoa(Array.from(new TextEncoder().encode(str), c => String.fromCharCode(c)).join(''));
+  const line = v => String(v || '').replace(/[\r\n]+/g, ' ').trim(), words = [];
+  let cur = '';
+  for (const ch of line(su)){ if (bytes(cur + ch) > 42){ words.push(cur); cur = ''; } cur += ch; }
+  words.push(cur);
+  const refs = line(ctx.refs + ' ' + ctx.msgId).split(/\s+/).filter(Boolean);
+  return b64([
+    'To: ' + line(to), 'Subject: ' + words.map(w => `=?UTF-8?B?${b64(w)}?=`).join('\r\n '),
+    ...(ctx.msgId ? ['In-Reply-To: ' + line(ctx.msgId), 'References: ' + refs.slice(-20).join('\r\n ')] : []),
+    'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
+    b64(text.replace(/\r?\n/g, '\r\n')).replace(/.{76}/g, '$&\r\n')
+  ].join('\r\n')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function gmSend(){
+  const to = $('mailTo').value.trim(), msg = $('mailMsg');
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(to)){ msg.textContent = 'Enter the email address to reply to.'; return; }
+  if (!gmToken()) return gmSignIn('send');
+  $('mGo').disabled = true; $('mGo').textContent = 'Sending…'; msg.textContent = '';
+  try {
+    await gm('/messages/send', { body: { threadId: replyCtx.thread, raw: gmMime(to, subject(), $('mailPrev').textContent, replyCtx) } });
+    $('mailDlg').close(); rpSet(null); setStatus(''); countSend(); toast('Reply sent ✓');
+  } catch (e) {
+    if (e.signin) return gmSignIn('send');
+    msg.textContent = e.message; $('mGo').disabled = false; $('mGo').textContent = 'Send reply';
+  }
+}
+$('inClose').onclick = () => { gmJob++; $('inDlg').close(); };
+$('inPaste').onclick = () => { gmJob++; $('inDlg').close(); rpOpen(true); };
+$('inForm').onsubmit = e => { e.preventDefault(); gmList(); };
+$('inOut').onclick = () => {
+  const t = gmToken(); ses.set('gm-token', null);
+  if (t) fetch('https://oauth2.googleapis.com/revoke', { method:'POST', mode:'no-cors', body: new URLSearchParams({ token: t.token }) }).catch(() => {});
+  gmList(); toast('Gmail disconnected');
+};
+// Back from Google's sign-in page
+{
+  const h = new URLSearchParams(location.hash.slice(1)), st = ses.get('gm-state');
+  if (h.get('state') && (h.get('access_token') || h.get('error'))){
+    history.replaceState(null, '', location.pathname + location.search);
+    ses.set('gm-state', null);
+    const got = (h.get('scope') || '').split(' ');
+    if (!st || st.state !== h.get('state')) setStatus('Gmail sign-in didn’t match — please try again.', true);
+    else if (h.get('error')) setStatus('Gmail wasn’t connected.', true);
+    else if (!got.includes(GM_SCOPE + 'readonly') || !got.includes(GM_SCOPE + 'send')) setStatus('Gmail needs both boxes ticked on Google’s page: read and send.', true);
+    else {
+      ses.set('gm-token', { token: h.get('access_token'), exp: Date.now() + (Number(h.get('expires_in')) - 60) * 1000 });
+      setTimeout(() => st.then === 'send' && inThread() ? $('gmail').onclick() : gmInbox(), 0);
+    }
+  }
+}
+
 // translation panel ✨ button: AI translation straight into the panel
 $('trAI').onclick = async () => {
   if (!isPro()) return openPro();
