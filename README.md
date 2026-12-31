@@ -20,6 +20,7 @@ Tap a tab to switch, or **All** to search the full list — languages you pick a
 - **Text** — opens Messages with the transcript filled in
 - **Translate** — shows a live translation into 33 languages under the transcript (updates as you speak); listen to it, copy it, or open it in Google Translate. "Include when sending" adds the translation to Gmail, Text and Share. Translations come from the free MyMemory service (about 5,000 characters a day per device); the text is sent to MyMemory to translate it.
 - **✨ AI tools** — *Polish* (fix grammar, punctuation and filler words), *Summarize* (gist, key points, action items), *Turn into an email*, and *Translate with AI* (also the ✨ button in the translation panel), with a tone choice. Replace the transcript, add the result below it, or copy it. AI tools are for **Pro** subscribers: they unlock them with a Pro code.
+- **↩ Reply to an email** (Pro) — paste an email you received; *Explain* tells you what it says in your language; say your answer and *✨ Reply* writes a finished reply in the email's language, then opens Gmail with the address and "Re: subject" filled in. The app never reads your mailbox. Gmail links start a new message, so to stay in the same thread use Copy and paste it into Gmail's own Reply.
 - **Share** — share sheet (KakaoTalk, WhatsApp, Notes…)
 - Editable transcript, saved on the device
 - Korean romanization toggle (letter-by-letter Revised Romanization)

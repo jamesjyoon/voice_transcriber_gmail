@@ -212,6 +212,18 @@ dialog button.danger{background:var(--red);color:#fff}dialog button.go{backgroun
 #proActive h2{margin:0 0 4px;font-size:24px}
 #myCode{flex:1;font:600 13.5px/1.3 ui-monospace,Menlo,monospace;background:var(--paper);border-radius:10px;padding:12px 10px;white-space:nowrap;overflow-x:auto}
 @media(prefers-color-scheme:dark){.mini.ai{color:#b796f0}}
+.aiopts{overflow-y:auto}
+#replyBar{display:flex;align-items:center;gap:4px;margin:2px 14px 6px;padding:4px 4px 4px 14px;border:1px solid var(--blue);border-radius:14px;font-size:14px}
+#replyBar[hidden]{display:none}
+#replyBar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#replyBar button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--blue);min-height:40px;padding:0 8px;white-space:nowrap}
+#replyBar .x{color:var(--muted);min-width:40px}
+#rpDlg{width:min(440px,94vw);max-height:90vh;overflow-y:auto;padding:20px 18px}
+#rpDlg h2{margin:0 0 4px;font-size:21px;line-height:1.2}
+#rpDlg p{margin:0 0 12px;font-size:14px;color:var(--muted)}
+#rpDlg textarea{display:block;height:180px;font-size:16px;line-height:1.5;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+#rpDlg input{margin-bottom:10px}
+#rpDlg #rpMsg{color:var(--red);min-height:20px;margin:0 0 6px}
 details.code{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
 details.code summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px}
 .coderow{display:flex;gap:8px;margin-top:8px}
@@ -236,6 +248,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 
 <div class="langs" id="langs" role="radiogroup" aria-label="Language"></div>
 
+<div id="replyBar" hidden><span id="rpLabel"></span><button id="rpExplain">Explain</button><button id="rpWrite">✨ Reply</button><button class="x" id="rpX" aria-label="Stop replying to this email">✕</button></div>
 <div class="sheet">
   <textarea id="text" autocapitalize="sentences" spellcheck="false"></textarea>
   <div id="live" aria-live="polite"></div>
@@ -361,6 +374,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
       <button data-task="polish"><b>Polish</b><span>Fix grammar and punctuation, remove “um”s, add paragraphs</span></button>
       <button data-task="summarize"><b>Summarize</b><span>The gist, key points and action items</span></button>
       <button data-task="email"><b>Turn into an email</b><span>Subject line, greeting and clear paragraphs</span></button>
+      <button data-task="reply"><b id="aiRpT">Reply to an email</b><span id="aiRpS">Paste an email you received, say your answer, get a finished reply</span></button>
       <button data-task="translate"><b>Translate with AI</b><span id="aiTrSub">Natural translation</span></button>
     </div>
     <label class="aitone">Tone
@@ -377,6 +391,15 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
     </div>
   </div>
 </dialog>
+<dialog id="rpDlg" aria-labelledby="rpTitle"><form id="rpForm">
+  <h2 id="rpTitle">Reply to an email</h2>
+  <p>In Gmail, copy the email you received, then paste it here.</p>
+  <textarea id="rpIn" aria-label="Email you received" placeholder="Paste the email here"></textarea>
+  <input id="rpTo" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="Their email address (optional)" aria-label="Their email address">
+  <input id="rpSub" type="text" autocomplete="off" placeholder="Subject (optional)" aria-label="Subject">
+  <p id="rpMsg" aria-live="polite"></p>
+  <div class="row"><button type="button" id="rpNo">Cancel</button><button type="submit" class="go">Continue</button></div>
+</form></dialog>
 <dialog id="confirm"><p>Clear the whole transcript?</p>
   <div class="row"><button id="cNo">Cancel</button><button class="danger" id="cYes">Clear</button></div></dialog>
 
@@ -629,7 +652,11 @@ const body = () => {
 };
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroid = /Android/.test(navigator.userAgent);
-function subject(){ const d = new Date(); return `Transcript (${lang.en}) ${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+let replyCtx = null;   // the received email being answered: { raw, to, subject }
+try { replyCtx = JSON.parse(store.get('transcribe-reply') || 'null'); } catch {}
+function subject(){
+  if (replyCtx && replyCtx.subject) return /^re:/i.test(replyCtx.subject) ? replyCtx.subject : 'Re: ' + replyCtx.subject;
+  const d = new Date(); return `Transcript (${lang.en}) ${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
 
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(body()); toast('Copied'); }
@@ -659,14 +686,15 @@ function openGmail(to){
   } else if (!window.open(web, '_blank')) location.href = web;
 }
 $('gmail').onclick = () => {
-  $('mailTo').value = store.get(MAIL_KEY);
+  $('mailTo').value = replyCtx ? replyCtx.to : store.get(MAIL_KEY);
   const d = $('mailDlg'); if (d.showModal) d.showModal(); else openGmail('');
 };
 $('mNo').onclick = () => $('mailDlg').close();
 $('mailForm').onsubmit = ev => {
   ev.preventDefault();
   const to = $('mailTo').value.trim();
-  store.set(MAIL_KEY, to); $('mailDlg').close(); countSend(); openGmail(to);
+  if (!replyCtx) store.set(MAIL_KEY, to);
+  $('mailDlg').close(); countSend(); openGmail(to);
 };
 
 // ----- Pro waitlist, tip jar and nudge -----
@@ -932,7 +960,7 @@ $('trSpeak').onclick = () => {
 // ----- AI tools (polish, summarize, email, AI translation) via the Transcribe server -----
 const AI_BASE = (CONFIG.AI_URL || '').replace(/\/+$/, '');
 const CODE_KEY = 'transcribe-pro-code', TONE_KEY = 'transcribe-ai-tone';
-const TASKS = { polish:'Polished', summarize:'Summary', email:'Email draft', translate:'AI translation' };
+const TASKS = { polish:'Polished', summarize:'Summary', email:'Email draft', translate:'AI translation', reply:'Your reply', explain:'What the email says' };
 let aiTask = '', aiResult = '', aiJob = 0, aiMe = null;
 const proCode = () => store.get(CODE_KEY);
 const isPro = () => !!(AI_BASE && proCode());   // AI tools are for Pro (code holders) only
@@ -974,7 +1002,9 @@ function aiMenuState(){
   const locked = !isPro(), empty = !ta.value.trim() && !locked;
   document.querySelector('.aiopts').classList.toggle('locked', locked);
   $('aiTone').disabled = locked;
-  document.querySelectorAll('.aiopts button').forEach(b => b.disabled = empty);
+  document.querySelectorAll('.aiopts button').forEach(b => b.disabled = empty && b.dataset.task !== 'reply');
+  $('aiRpT').textContent = replyCtx ? 'Write my reply' : 'Reply to an email';
+  $('aiRpS').textContent = replyCtx ? 'Turns what you said into a finished reply' : 'Paste an email you received, say your answer, get a finished reply';
   $('aiTrSub').textContent = empty ? 'Record or type something first' : `Natural translation into ${tgtName(trTarget())} (choose the language under 文A)`;
 }
 function aiOpen(){
@@ -993,13 +1023,17 @@ async function aiRun(task){
   if (!isPro()){ const e = new Error('AI tools are part of Transcribe Pro.'); e.pro = true; throw e; }
   let r;
   try {
-    r = await aiFetch('/v1/web/ai', { body: { task, text: ta.value.trim(), source: lang.en, target: tgtName(trTarget()), tone: $('aiTone').value } });
+    const req = { task, text: ta.value.trim(), source: lang.en, target: tgtName(trTarget()), tone: $('aiTone').value };
+    if (task === 'reply') req.context = replyCtx.raw;
+    if (task === 'explain'){ req.text = replyCtx.raw; req.target = lang.en; }
+    r = await aiFetch('/v1/web/ai', { body: req });
   } catch { throw new Error('Couldn’t reach the AI service — check your connection and try again.'); }
   if (aiMe && typeof r.j.remaining === 'number') { aiMe.remaining = r.j.remaining; aiFootRender(); }
   if (!r.ok){
     const e = new Error(r.j.error || `The AI service isn’t available right now (error ${r.status}).`);
     e.pro = ['free_limit','free_budget','too_long','pro_required','bad_code'].includes(r.j.code);
     if (['pro_required','bad_code'].includes(r.j.code)) { proLost(); e.message = 'Your Pro code is no longer active. Please enter a current code.'; }
+    if (r.j.code === 'inactive'){ proLost(); e.pro = true; }
     if (r.j.code === 'free_limit' && aiMe) { aiMe.remaining = 0; aiFootRender(); }
     throw e;
   }
@@ -1007,11 +1041,14 @@ async function aiRun(task){
 }
 async function aiStart(task){
   if (!isPro()){ $('aiDlg').close(); openPro(); return; }
+  if (task === 'reply' && !replyCtx){ $('aiDlg').close(); rpOpen(); return; }
   aiTask = task; aiResult = '';
   const job = ++aiJob;
   $('aiMenu').hidden = true; $('aiRes').hidden = false;
   $('aiResTitle').textContent = '✨ ' + TASKS[task] + (task === 'translate' ? ' · ' + tgtName(trTarget()) : '');
-  $('aiUse').textContent = task === 'translate' ? 'Use translation' : 'Replace';
+  $('aiUse').textContent = task === 'translate' ? 'Use translation' : task === 'reply' ? 'Use in Gmail' : 'Replace';
+  $('aiUse').hidden = $('aiAdd').hidden = task === 'explain';
+  $('aiAdd').hidden ||= task === 'reply';
   for (const id of ['aiCopy','aiAdd','aiUse']) $(id).disabled = true;
   $('aiOut').innerHTML = '<span class="ph">Working on it…</span>';
   try {
@@ -1020,6 +1057,7 @@ async function aiStart(task){
     aiResult = out; $('aiOut').textContent = out;
     $('aiOut').dir = task === 'translate' && RTL.test(trTarget()) ? 'rtl' : 'auto';
     for (const id of ['aiCopy','aiAdd','aiUse']) $(id).disabled = false;
+    if (task === 'reply' && /\[[^\]]+\]/.test(out)) toast('Fill in the [brackets] before sending');
   } catch (e) {
     if (job === aiJob) aiShowErr(e.message, e.pro);
   }
@@ -1043,8 +1081,44 @@ $('aiAdd').onclick = () => {
 $('aiUse').onclick = () => {
   if (aiTask === 'translate'){ trUseAI(aiResult); $('aiDlg').close(); toast('Translation added'); return; }
   ta.value = aiResult; refresh(); $('aiDlg').close();
-  toast('Replaced');
+  if (aiTask === 'reply') $('gmail').onclick(); else toast('Replaced');
 };
+
+// ----- replying to a received email (pasted in; kept on this device until ✕) -----
+function rpBar(){
+  $('replyBar').hidden = !replyCtx;
+  if (replyCtx) $('rpLabel').textContent = '↩ ' + (replyCtx.subject || replyCtx.to || replyCtx.raw.trim().split('\n')[0]);
+}
+function rpSet(ctx){ replyCtx = ctx; store.set('transcribe-reply', ctx ? JSON.stringify(ctx) : ''); rpBar(); }
+function rpParse(raw){
+  const head = raw.slice(0, 3000), addr = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
+  const from = head.match(/^[ \t>*]*(?:From|보낸 ?사람|De|Von|Da|差出人|发件人|寄件者)[ \t*]*[:：](.*)$/im) || head.match(/^(.{0,80}<[^<>\s]+@[^<>\s]+>)/m);
+  const sub = head.match(/^[ \t>*]*(?:Subject|제목|Asunto|Objet|Assunto|Betreff|Oggetto|件名|主题|主旨)[ \t*]*[:：][ \t*]*(.+)$/im);
+  return { to: ((from && from[1].match(addr)) || [''])[0], subject: sub ? sub[1].trim() : '' };
+}
+function rpOpen(){
+  $('rpForm').reset(); $('rpMsg').textContent = '';
+  $('rpDlg').showModal();
+}
+$('rpIn').oninput = () => {
+  const p = rpParse($('rpIn').value); $('rpMsg').textContent = '';
+  if (p.to) $('rpTo').value = p.to;
+  if (p.subject) $('rpSub').value = p.subject;
+};
+$('rpNo').onclick = () => $('rpDlg').close();
+$('rpForm').onsubmit = ev => {
+  ev.preventDefault();
+  const raw = $('rpIn').value.trim();
+  if (!raw){ $('rpMsg').textContent = 'Paste the email first.'; $('rpIn').focus(); return; }
+  rpSet({ raw, to: $('rpTo').value.trim(), subject: $('rpSub').value.trim() });
+  $('rpDlg').close();
+  setStatus('Tap the mic, say what you want to answer, then tap ✨ Reply.');
+};
+$('rpX').onclick = () => { rpSet(null); setStatus(''); };
+const rpRun = task => { if (isPro()){ aiMenuState(); $('aiDlg').showModal(); } aiStart(task); };
+$('rpExplain').onclick = () => rpRun('explain');
+$('rpWrite').onclick = () => rpRun('reply');
+rpBar();
 // translation panel ✨ button: AI translation straight into the panel
 $('trAI').onclick = async () => {
   if (!isPro()) return openPro();
