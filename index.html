@@ -1638,7 +1638,7 @@ proMark();
             const r = await aiFetch('/v1/web/claim', { body: { session }, code: '' });
             if (r.ok && r.j.code){
               store.set(CODE_KEY, r.j.code); aiMe = null; proMark(); setStatus('');
-              openPro(); toast('Welcome to Pro ★'); return;
+              openPro(); toast(q.get('from') === 'gmail' ? 'Welcome to Pro ★ It’s on in Gmail too' : 'Welcome to Pro ★'); return;
             }
             if (r.status !== 402 && r.status < 500) break;
           } catch {}
