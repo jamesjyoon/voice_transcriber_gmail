@@ -1,6 +1,6 @@
 {
-  "name": "Transcribe — speech to text in 6 languages",
-  "short_name": "Transcribe",
+  "name": "Voice Mail — speech to text in 6 languages",
+  "short_name": "Voice Mail",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
