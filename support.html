@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Support — Transcribe</title>
+<title>Support — Speak &amp; Send</title>
 <link rel="icon" href="icon-180.png">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#17181c;--muted:#6b6e76;--line:#e6e3dc;--red:#c8102e;--blue:#0047a0}
@@ -26,16 +26,16 @@ button:disabled{opacity:.6}
 </head>
 <body>
 <main>
-<h1>Transcribe Support</h1>
+<h1>Speak &amp; Send Support</h1>
 <p class="muted">Questions, bugs or ideas — we read every message.</p>
 
 <h2>Common questions</h2>
-<p><strong>The mic doesn't work.</strong> Settings › Apps › Transcribe: turn on Microphone and Speech Recognition.</p>
+<p><strong>The mic doesn't work.</strong> Settings › Apps › Speak &amp; Send: turn on Microphone and Speech Recognition.</p>
 <p><strong>My language isn't listed or stops working offline.</strong> Add it under Settings › General › Keyboard › Dictation Languages. Some languages need an internet connection.</p>
-<p><strong>Translation says the pair isn't supported.</strong> Free translation uses Apple's on-device languages. Transcribe Pro's AI translation covers more pairs.</p>
-<p><strong>Gmail opens in Safari.</strong> Install the Gmail app and Transcribe will open it instead.</p>
+<p><strong>Translation says the pair isn't supported.</strong> Free translation uses Apple's on-device languages. Speak &amp; Send Pro's AI translation covers more pairs.</p>
+<p><strong>Gmail opens in Safari.</strong> Install the Gmail app and Speak &amp; Send will open it instead.</p>
 <p><strong>Cancel Pro on the web.</strong> ★ Pro › Manage subscription. To use Pro on another device, enter your Pro code under ★ Pro › Have a Pro code?</p>
-<p><strong>Restore or cancel Pro in the iPhone app.</strong> ⋯ › Get Transcribe Pro › Restore Purchases. To cancel: Settings › your name › Subscriptions.</p>
+<p><strong>Restore or cancel Pro in the iPhone app.</strong> ⋯ › Get Speak &amp; Send Pro › Restore Purchases. To cancel: Settings › your name › Subscriptions.</p>
 <p>Also see the <a href="privacy.html">privacy policy</a>.</p>
 
 <h2>Contact us</h2>
@@ -59,7 +59,7 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   btn.disabled = true; status.textContent = 'Sending…'; status.style.color = '';
   const data = Object.fromEntries(new FormData(form));
-  data._subject = 'Transcribe support: ' + data.topic;
+  data._subject = 'Speak & Send support: ' + data.topic;
   try {
     const r = await fetch('https://formspree.io/f/mnpvqrwo', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data)

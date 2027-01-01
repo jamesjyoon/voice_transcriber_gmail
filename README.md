@@ -1,4 +1,4 @@
-# Transcribe — speech to text in 40+ languages
+# Speak & Send — speech to text in 40+ languages
 
 An iPhone-friendly web app that turns speech into text and sends it by Gmail, text message or the share sheet.
 
@@ -42,10 +42,10 @@ The ★ **Pro** button opens a waitlist sign-up (email + which features + what p
    ```
 You can preview the Pro screen before setup by opening the app link with `#pro` at the end.
 
-After someone sends 5 transcripts, a small dismissible "Enjoying Transcribe?" bar appears once. When the free daily translation limit runs out, the message also points to Pro.
+After someone sends 5 transcripts, a small dismissible "Enjoying Speak & Send?" bar appears once. When the free daily translation limit runs out, the message also points to Pro.
 
 ## AI tools (setup)
-The ✨ AI features run on the same Cloudflare Worker as the iPhone app (`server/` in [voice_transcriber_ios](https://github.com/jamesjyoon/voice_transcriber_ios)), so your Claude API key never appears in this page. Until it's connected, the AI menu says the tools are "coming to Transcribe Pro" and points to the waitlist.
+The ✨ AI features run on the same Cloudflare Worker as the iPhone app (`server/` in [voice_transcriber_ios](https://github.com/jamesjyoon/voice_transcriber_ios)), so your Claude API key never appears in this page. Until it's connected, the AI menu says the tools are "coming to Speak & Send Pro" and points to the waitlist.
 
 1. Deploy the Worker (steps in the voice_transcriber_ios README, section 3). `WEB_ORIGINS` in its `wrangler.toml` must include `https://jamesjyoon.github.io`.
 2. Paste the Worker address into `CONFIG.AI_URL` in `index.html`, e.g. `AI_URL: 'https://transcribe-api.yourname.workers.dev'`, and push.
