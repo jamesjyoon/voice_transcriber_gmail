@@ -1,6 +1,6 @@
 {
-  "name": "Voice Mail — speech to text in 6 languages",
-  "short_name": "Voice Mail",
+  "name": "Speak & Send — speech to text in 6 languages",
+  "short_name": "Speak & Send",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Voice Mail">
+<meta name="apple-mobile-web-app-title" content="Speak &amp; Send">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Voice Mail</title>
+<title>Speak &amp; Send</title>
 <style>
 /*
 VOICE   calm, practical: a pocket notepad that listens in six languages
@@ -35,13 +35,13 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font:17px/1.6 -apple-system,"Apple SD Gothic Neo","Hiragino Sans","PingFang SC","Noto Sans KR","Noto Sans JP","Noto Sans SC",system-ui,sans-serif;
   display:flex;flex-direction:column;overflow:hidden;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-header{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:12px 14px 6px 18px}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:12px 10px 6px 16px}
 header h1{flex:none;margin-inline-end:auto!important}
 .hchips{display:flex;gap:6px;margin-inline-start:auto}
 .chip .ic{display:none;font-weight:700}
 @media(max-width:440px){.chip.tr .lbl{display:none}.chip.tr .ic{display:inline}.chip.tr{min-width:40px}}
-header h1{margin:0;font-size:clamp(20px,6vw,24px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
-header h1 small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+header h1{margin:0;font-size:clamp(19px,5.2vw,24px);line-height:1.15;white-space:nowrap;font-weight:800;letter-spacing:-.01em}
+header h1 small{display:block;width:0;min-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
 
 .chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
   border-radius:999px;padding:6px 12px;min-height:36px;white-space:nowrap}
@@ -302,7 +302,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 </head>
 <body>
 <header>
-  <h1>Voice Mail<small id="sub">Speak · it types</small></h1>
+  <h1>Speak &amp; Send<small id="sub">Speak · it types</small></h1>
   <div class="hchips">
   <button class="chip" id="romanBtn" aria-pressed="false" aria-label="Korean romanization" hidden>Aa</button>
   <button class="chip ai" id="aiBtn" aria-label="AI tools"><span aria-hidden="true">✨</span><span class="lbl">AI</span></button>
@@ -343,7 +343,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 </div>
 
 <div id="nudge" hidden role="status">
-  <span>Enjoying Voice Mail?</span>
+  <span>Enjoying Speak &amp; Send?</span>
   <button id="nPro">★ Get Pro</button>
   <button class="x" id="nX" aria-label="Dismiss">✕</button>
 </div>
@@ -381,7 +381,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 </dialog>
 <dialog id="proDlg" aria-labelledby="proTitle">
   <div id="proActive" hidden>
-    <h2>★ You have Voice Mail Pro</h2>
+    <h2>★ You have Speak &amp; Send Pro</h2>
     <p class="lede">The ✨ AI tools are unlocked in this browser.</p>
     <p class="fine" style="margin:0 0 6px">Your Pro code — keep it to turn on Pro on another phone or computer (★ Pro › Have a Pro code?):</p>
     <div class="coderow"><code id="myCode"></code><button type="button" id="myCodeCopy">Copy</button></div>
@@ -389,7 +389,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
     <div class="row" style="margin-top:12px"><button type="button" id="manageSub" hidden>Manage subscription</button><button type="button" class="go" id="proActiveClose">Done</button></div>
   </div>
   <div id="proBody">
-    <h2 id="proTitle">Voice Mail Pro is coming</h2>
+    <h2 id="proTitle">Speak &amp; Send Pro is coming</h2>
     <p class="lede">Join the waitlist to get early access and a launch discount.</p>
     <ul>
       <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span><b>✨ AI polish</b> — fixes grammar, punctuation and “um”s in one tap</span></li>
@@ -824,7 +824,7 @@ function proDone(){
 const canBuy = !!CONFIG.AI_URL && !!CONFIG.CHECKOUT;
 if (canBuy){
   const P = CONFIG.PRICES || {};
-  $('proTitle').textContent = 'Voice Mail Pro';
+  $('proTitle').textContent = 'Speak & Send Pro';
   $('proBody').querySelector('.lede').textContent = 'AI tools for your transcripts.';
   document.querySelector('.buy[data-plan=yearly]').innerHTML = `★ ${P.yearly || 'Yearly'}` + (P.yearlyNote ? ` <small>${P.yearlyNote}</small>` : '');
   document.querySelector('.buy[data-plan=monthly]').textContent = P.monthly || 'Monthly';
@@ -867,7 +867,7 @@ function openPro(code){
   if (code === true && !$('codeBox').hidden) $('codeBox').open = true;
   if (store.get(PRO_JOINED) && !canBuy) proDone();
   if (!CONFIG.WAITLIST_URL && CONFIG.TIP_URL && !previewPro){
-    $('proTitle').textContent = 'Support Voice Mail';
+    $('proTitle').textContent = 'Support Speak & Send';
   }
   $('proDlg').showModal();
 }
@@ -888,7 +888,7 @@ $('proForm').onsubmit = async ev => {
     language: lang.en,
     translate_used: $('tr').hidden ? 'no' : 'yes',
     _gotcha: f.querySelector('[name=_gotcha]').value,
-    _subject: 'Voice Mail Pro waitlist'
+    _subject: 'Speak & Send Pro waitlist'
   };
   $('proGo').disabled = true; msg.textContent = 'Sending…';
   try {
@@ -910,7 +910,7 @@ $('proForm').onsubmit = async ev => {
     if (!store.get(PRO_JOINED)) $('proGo').disabled = false;
   }
 };
-// After the 5th message sent, show a small, dismissible "Enjoying Voice Mail?" bar — once.
+// After the 5th message sent, show a small, dismissible "Enjoying Speak & Send?" bar — once.
 function countSend(){
   const n = (+store.get(SENDS, '0') || 0) + 1; store.set(SENDS, String(n));
   if (proOn && n >= 5 && !store.get(NUDGE_OFF) && !store.get(PRO_JOINED)) setTimeout(() => { $('nudge').hidden = false; }, 2500);
@@ -1092,8 +1092,8 @@ function aiFootRender(){
   const f = $('aiFoot'); f.className = 'aifoot';
   if (!isPro()){
     f.innerHTML = !AI_BASE
-      ? '<span class="lock">🔒 AI tools are coming to Voice Mail Pro.</span><button type="button" id="aiWait">Join the waitlist</button>'
-      : `<span class="lock">🔒 AI tools are part of Voice Mail Pro.</span><button type="button" id="aiWait">${canBuy ? '★ Get Pro' : 'Learn more'}</button> · <button type="button" id="aiCode">I have a Pro code</button>`;
+      ? '<span class="lock">🔒 AI tools are coming to Speak &amp; Send Pro.</span><button type="button" id="aiWait">Join the waitlist</button>'
+      : `<span class="lock">🔒 AI tools are part of Speak &amp; Send Pro.</span><button type="button" id="aiWait">${canBuy ? '★ Get Pro' : 'Learn more'}</button> · <button type="button" id="aiCode">I have a Pro code</button>`;
     $('aiWait').onclick = () => { $('aiDlg').close(); openPro(); };
     if ($('aiCode')) $('aiCode').onclick = () => { $('aiDlg').close(); openPro(true); };
     return;
@@ -1132,7 +1132,7 @@ function aiShowErr(msg, pro){
 }
 // Runs one AI task on the transcript. Returns the text, or throws an Error with .pro = true if Pro would help.
 async function aiRun(task){
-  if (!isPro()){ const e = new Error('AI tools are part of Voice Mail Pro.'); e.pro = true; throw e; }
+  if (!isPro()){ const e = new Error('AI tools are part of Speak & Send Pro.'); e.pro = true; throw e; }
   let r;
   try {
     const req = { task, text: ta.value.trim(), source: lang.en, target: tgtName(trTarget()), tone: $('aiTone').value };
@@ -1619,7 +1619,7 @@ $('codeGo').onclick = async () => {
 function proMark(){
   const on = !!proCode();
   $('proBtn').classList.toggle('on', on);
-  $('proBtn').setAttribute('aria-label', on ? 'Pro is active' : 'Voice Mail Pro');
+  $('proBtn').setAttribute('aria-label', on ? 'Pro is active' : 'Speak & Send Pro');
   $('codeBox').hidden = on || !AI_BASE;
 }
 proMark();
